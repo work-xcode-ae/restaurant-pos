@@ -10,6 +10,7 @@ from erpnext.controllers.queries import item_query
 from ury.ury_pos.api import getBranch, getBranchRoom
 from ury.ury.api.ury_kot_generate import kot_execute
 from ury.ury.api.ury_kot_generate import process_items_for_cancel_kot
+from ury.ury.overrides.pos_invoice import assign_split_rounding
 
 from frappe import cache
 
@@ -631,6 +632,8 @@ def split_bill(source_invoice, items_to_move, customer=None):
         new_invoice.customer_name = frappe.db.get_value("Customer", customer, "customer_name")
         new_invoice.mobile_number = frappe.db.get_value("Customer", customer, "mobile_no")
 
+    original_total = source.rounded_total
+
     items_to_remove = []
     for item in source.items:
         move_qty = move_map.get(item.name, 0)
@@ -657,6 +660,8 @@ def split_bill(source_invoice, items_to_move, customer=None):
         new_invoice.set_missing_values()
         new_invoice.run_method("set_missing_values")
         new_invoice.calculate_taxes_and_totals()
+
+        assign_split_rounding(original_total, source, new_invoice)
 
         if payment_mode and new_invoice.invoice_created == 0:
             new_invoice.append(
