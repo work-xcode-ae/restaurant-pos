@@ -176,13 +176,13 @@ const BillSplitDialog = ({
                 className={cn(
                   'rounded-lg border p-3 transition-colors',
                   isSubmitting ? 'cursor-default' : 'cursor-pointer',
-                  isSelected ? 'border-primary bg-primary-50/40' : 'border-gray-200 hover:border-gray-300'
+                  isSelected ? 'border-primary-500 bg-primary-50' : 'border-gray-200 hover:border-gray-300'
                 )}
               >
                 <div className="flex items-start gap-3">
                   <div
                     className={cn(
-                      'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border',
+                      'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border',
                       isSelected ? 'border-primary bg-primary text-white' : 'border-gray-300 bg-white'
                     )}
                     aria-hidden
@@ -215,7 +215,7 @@ const BillSplitDialog = ({
                           type="button"
                           variant="outline"
                           size="icon"
-                          className="h-7 w-7"
+                          className="h-9 w-9"
                           onClick={(e) => {
                             e.stopPropagation();
                             adjustQty(item, -1);
@@ -229,7 +229,7 @@ const BillSplitDialog = ({
                           type="button"
                           variant="outline"
                           size="icon"
-                          className="h-7 w-7"
+                          className="h-9 w-9"
                           onClick={(e) => {
                             e.stopPropagation();
                             adjustQty(item, 1);
@@ -272,14 +272,14 @@ const BillSplitDialog = ({
           )}
         </div>
 
-        <div className="mx-6 mb-2 grid grid-cols-2 gap-3 rounded-lg bg-gray-50 p-4 text-sm">
+        <div className="mx-6 mb-2 grid grid-cols-2 gap-3 rounded-lg bg-gradient-to-r from-blue-50 to-blue-100 p-4 text-sm">
           <div>
-            <p className="text-gray-500">{t('bill_split.stays_on_bill')}</p>
-            <p className="font-semibold text-gray-900">{formatCurrency(totals.staying)}</p>
+            <p className="text-gray-600">{t('bill_split.stays_on_bill')}</p>
+            <p className="text-lg font-bold text-gray-900">{formatCurrency(totals.staying)}</p>
           </div>
           <div>
-            <p className="text-gray-500">{t('bill_split.moves_to_new_bill')}</p>
-            <p className="font-semibold text-primary">{formatCurrency(totals.moving)}</p>
+            <p className="text-gray-600">{t('bill_split.moves_to_new_bill')}</p>
+            <p className="text-lg font-bold text-primary">{formatCurrency(totals.moving)}</p>
           </div>
         </div>
 

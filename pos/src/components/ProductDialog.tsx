@@ -6,6 +6,7 @@ import { formatCurrency } from '@ury/core';
 import { Button, Dialog, DialogContent, Input } from '@ury/ui';
 import { db } from '@ury/core';
 import { t } from '../i18n';
+import { ItemImage } from './MenuCard';
 
 interface Variant {
   id: string;
@@ -313,39 +314,21 @@ const ProductDialog: React.FC<ProductDialogProps> = ({
       <DialogContent 
         ref={dialogRef}
         variant="xlarge"
-        className="bg-white w-full max-w-[90rem] max-h-[90vh] overflow-y-auto flex flex-col md:flex-row p-0"
+        className="bg-white w-full max-w-5xl max-h-[90vh] overflow-y-auto flex flex-col md:flex-row p-0"
         showCloseButton={false}
       >
         {/* Left Column - Image  */}
         <div className="md:w-1/3 relative">
-          {itemDoc?.image ? (
-            <img
-              src={itemDoc.image}
-              alt={itemDoc.name}
-              className="w-full min-h-96 h-full object-cover rounded-t-lg md:rounded-l-lg md:rounded-tr-none filter saturate-75 brightness-95"
-              style={{ filter: 'saturate(0.7) brightness(0.95)' }}
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.style.display = 'none';
-                const parent = target.parentElement;
-                if (parent) {
-                  const placeholder = document.createElement('div');
-                  placeholder.className = 'w-full h-96 bg-gray-200 flex items-center justify-center text-[8rem] text-gray-400 font-medium rounded-t-lg md:rounded-l-lg md:rounded-tr-none';
-                  placeholder.textContent = itemDoc.name.slice(0, 2).toUpperCase();
-                  parent.insertBefore(placeholder, target);
-                }
-              }}
-            />
-          ) : (
-            <div className="w-full min-h-96 h-full bg-gray-200 flex items-center justify-center text-[8rem] text-gray-400 font-medium rounded-t-lg md:rounded-l-lg md:rounded-tr-none">
-              {itemDoc?.name.slice(0, 2).toUpperCase()}
-            </div>
-          )}
+          <ItemImage
+            src={itemDoc?.image || selectedItem?.image || null}
+            name={selectedItem?.item_name || ''}
+            className="h-full min-h-72 w-full text-7xl"
+          />
           <Button
             onClick={handleClose}
             variant="outline"
             size="icon"
-            className="absolute top-4 right-4 bg-white shadow-lg"
+            className="absolute top-3 start-3 bg-white shadow-md"
           >
             <X className="w-5 h-5" />
           </Button>
@@ -354,7 +337,7 @@ const ProductDialog: React.FC<ProductDialogProps> = ({
         {/* Middle Column - Variants and Quantity */}
         <div className="md:w-1/3 p-6 overflow-y-auto">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">{selectedItem?.item_name}</h2>
+            <h2 className="text-xl font-bold text-gray-900">{selectedItem?.item_name}</h2>
             <div className="flex items-center gap-2 mt-1">
               <span className="text-sm text-gray-500">{selectedItem?.item}</span>
               {(selectedItem?.course_label || selectedItem?.course) && (
@@ -367,7 +350,7 @@ const ProductDialog: React.FC<ProductDialogProps> = ({
           </div>
 
           <div className="mt-6">
-            <h3 className="text-lg font-semibold mb-3">{t('product_dialog.special_instructions')}</h3>
+            <h3 className="text-sm font-bold text-gray-900 mb-2">{t('product_dialog.special_instructions')}</h3>
             <Input
               placeholder={t('product_dialog.special_instructions_placeholder')}
               value={comments}
@@ -377,13 +360,13 @@ const ProductDialog: React.FC<ProductDialogProps> = ({
           </div>
 
           <div className="mt-6">
-            <h3 className="text-lg font-semibold mb-3">{t('product_dialog.quantity')}</h3>
+            <h3 className="text-sm font-bold text-gray-900 mb-2">{t('product_dialog.quantity')}</h3>
             <div className="flex items-center space-x-2">
               <Button
                 onClick={handleDecrement}
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 rounded-full"
+                className="h-10 w-10"
               >
                 <Minus className="h-4 w-4" />
               </Button>
@@ -405,7 +388,7 @@ const ProductDialog: React.FC<ProductDialogProps> = ({
                 onClick={handleIncrement}
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 rounded-full"
+                className="h-10 w-10"
               >
                 <Plus className="h-4 w-4" />
               </Button>
@@ -414,7 +397,7 @@ const ProductDialog: React.FC<ProductDialogProps> = ({
           {/* Variants Section  */}
           {variantDetails.length > 0 && (
             <div className="mt-6">
-              <h3 className="text-lg font-semibold mb-3">{t('product_dialog.variants')}</h3>
+              <h3 className="text-sm font-bold text-gray-900 mb-2">{t('product_dialog.variants')}</h3>
               <div className="flex gap-2 flex-wrap">
                 {variantDetails.map((variant: any) => {
                   const menuVariant = menuItems.find((m: any) => m.item === variant.id);
@@ -426,7 +409,7 @@ const ProductDialog: React.FC<ProductDialogProps> = ({
                         'p-2 rounded-lg border text-left w-full flex justify-between items-center',
                         variant.id === itemDoc?.item
                           ? 'border-blue-500 bg-blue-50'
-                          : 'border-gray-200 hover:border-blue-200'
+                          : 'border-gray-200 hover:border-blue-400'
                       )}
                     >
                       <div className="font-medium">{variant.name}</div>
@@ -449,7 +432,7 @@ const ProductDialog: React.FC<ProductDialogProps> = ({
               <div className="flex items-center justify-center text-red-500">{addonError}</div>
             ) : addonDetails.length > 0 ? (
               <div className="mb-6">
-                <h3 className="text-lg font-semibold mb-3">{t('product_dialog.addons')}</h3>
+                <h3 className="text-sm font-bold text-gray-900 mb-2">{t('product_dialog.addons')}</h3>
                 <div className="space-y-2">
                   {addonDetails.map((addon: any) => (
                     <button
@@ -459,7 +442,7 @@ const ProductDialog: React.FC<ProductDialogProps> = ({
                         'w-full p-3 rounded-lg border text-left',
                         selectedAddons.some(item => item.id === addon.id)
                           ? 'border-blue-500 bg-blue-50'
-                          : 'border-gray-200 hover:border-blue-200'
+                          : 'border-gray-200 hover:border-blue-400'
                       )}
                     >
                       <div className="flex justify-between items-center">
@@ -471,18 +454,18 @@ const ProductDialog: React.FC<ProductDialogProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="flex items-center justify-center text-gray-400 text-sm">{t('product_dialog.no_addons')}</div>
+              <div className="flex items-center justify-center text-gray-500 text-sm">{t('product_dialog.no_addons')}</div>
             )}
           </div>
           {/* Always show total section at the end */}
           <div className="mt-auto pt-2 border-t border-gray-200">
-            <div className="flex justify-between items-center text-lg font-semibold">
-              <span>{t('product_dialog.total')}&nbsp;</span>
-              <span>{formatCurrency(total)}</span>
+            <div className="flex justify-between items-center rounded-lg bg-gradient-to-r from-blue-50 to-blue-100 p-3">
+              <span className="text-sm font-extrabold text-gray-900">{t('product_dialog.total')}</span>
+              <span className="text-xl font-extrabold tabular-nums text-blue-600">{formatCurrency(total)}</span>
             </div>
             <Button
               onClick={handleAddToOrder}
-              className="w-full mt-4"
+              className="w-full mt-3 font-bold shadow-md"
               size="lg"
               disabled={numericQuantity === 0}
             >

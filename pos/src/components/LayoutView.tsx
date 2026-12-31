@@ -182,8 +182,8 @@ const LayoutView: React.FC<Props> = ({ selectedRoom, tables, onBackToGrid, onRef
 
   const getTableStatusColor = (occupied: number) => {
     return occupied
-      ? 'bg-amber-100 border-amber-300 text-amber-900 shadow-sm'
-      : 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:shadow-md';
+      ? 'bg-amber-100 border-amber-400 text-amber-900 shadow-sm'
+      : 'bg-white border-green-500 text-gray-900 shadow-sm hover:shadow-md';
   };
 
   const handleMouseDown = (e: React.MouseEvent, table: typeof tablesWithPosition[0]) => {
@@ -329,7 +329,7 @@ const LayoutView: React.FC<Props> = ({ selectedRoom, tables, onBackToGrid, onRef
   return (
     <div className="flex flex-col h-full bg-gray-50">
       {/* Header Controls */}
-      <div className="bg-white border-b border-gray-200 p-4">
+      <div className="bg-white border-b border-gray-200 p-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Button
@@ -340,7 +340,7 @@ const LayoutView: React.FC<Props> = ({ selectedRoom, tables, onBackToGrid, onRef
               <Grid3X3 className="w-4 h-4" />
               {t('tables.grid_view')}
             </Button>
-            <h2 className="text-lg font-semibold">{selectedRoom} <span className="text-gray-400 mx-2">|</span> {t('tables.layout')}</h2>
+            <h2 className="text-base font-bold text-gray-900">{selectedRoom} <span className="text-gray-400 mx-2">|</span> {t('tables.layout')}</h2>
           </div>
           <div className="flex items-center gap-2">
             {/* Edit Mode Toggle */}
@@ -355,7 +355,7 @@ const LayoutView: React.FC<Props> = ({ selectedRoom, tables, onBackToGrid, onRef
                 className={cn(
                   'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition-all',
                   isEditMode
-                    ? 'bg-blue-600 hover:bg-blue-700 text-white border-green-700'
+                    ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600'
                     : 'bg-white hover:bg-gray-50 text-gray-700 border-gray-200'
                 )}
               >
@@ -373,26 +373,26 @@ const LayoutView: React.FC<Props> = ({ selectedRoom, tables, onBackToGrid, onRef
         <div className="absolute top-4 left-4 z-30 flex flex-col gap-2">
           <button
             onClick={handleZoomIn}
-            className="p-2 bg-white hover:bg-gray-50 rounded-lg shadow-lg border border-gray-200 transition-colors"
+            className="p-2 bg-white hover:bg-gray-50 rounded-lg shadow-sm border border-gray-200 transition-colors"
             title="Zoom In"
           >
             <ZoomIn className="w-5 h-5 text-gray-700" />
           </button>
           <button
             onClick={handleZoomOut}
-            className="p-2 bg-white hover:bg-gray-50 rounded-lg shadow-lg border border-gray-200 transition-colors"
+            className="p-2 bg-white hover:bg-gray-50 rounded-lg shadow-sm border border-gray-200 transition-colors"
             title="Zoom Out"
           >
             <ZoomOut className="w-5 h-5 text-gray-700" />
           </button>
           <button
             onClick={handleResetZoom}
-            className="p-2 bg-white hover:bg-gray-50 rounded-lg shadow-lg border border-gray-200 transition-colors"
+            className="p-2 bg-white hover:bg-gray-50 rounded-lg shadow-sm border border-gray-200 transition-colors"
             title="Reset Zoom & Pan"
           >
             <RotateCcw className="w-5 h-5 text-gray-700" />
           </button>
-          <div className="px-2 py-1 bg-white rounded-lg shadow-lg border border-gray-200 text-xs font-medium text-gray-600">
+          <div className="px-2 py-1 bg-white rounded-lg shadow-sm border border-gray-200 text-xs font-medium text-gray-600">
             {Math.round(zoom * 100)}%
           </div>
         </div>
@@ -414,11 +414,10 @@ const LayoutView: React.FC<Props> = ({ selectedRoom, tables, onBackToGrid, onRef
 
         <div
           ref={canvasRef}
-          className="w-full h-full relative bg-white overflow-hidden cursor-grab active:cursor-grabbing"
+          className="w-full h-full relative bg-gray-50 overflow-hidden cursor-grab active:cursor-grabbing"
           style={{
             backgroundImage: `
-              linear-gradient(to right, #e5e7eb 1px, transparent 1px),
-              linear-gradient(to bottom, #e5e7eb 1px, transparent 1px)
+              radial-gradient(circle, hsl(var(--gray-300)) 1.5px, transparent 1.5px)
             `,
             backgroundSize: `${20 * zoom}px ${20 * zoom}px`,
             backgroundPosition: `${panOffset.x}px ${panOffset.y}px`
@@ -444,7 +443,7 @@ const LayoutView: React.FC<Props> = ({ selectedRoom, tables, onBackToGrid, onRef
 
       {/* Table Properties Panel */}
       {selectedTable && selectedTableData && (
-        <div className={cn("absolute bottom-0 top-36 bg-white rounded-t-lg shadow-xl border-t border-l border-gray-200 p-4 w-full max-w-xs z-40 max-h-[72vh] overflow-y-auto", isRTL ? "left-0 border-r" : "right-0")}>
+        <div className={cn("absolute bottom-0 top-36 bg-white rounded-t-2xl shadow-xl border-t border-l border-gray-200 p-4 w-full max-w-xs z-40 max-h-[72vh] overflow-y-auto", isRTL ? "left-0 border-r" : "right-0")}>
           <div className="flex justify-between items-center mb-3">
             <h4 className="font-semibold text-gray-900">
               {isEditMode ? t('tables.edit_settings') : t('tables.table_info')}
@@ -464,7 +463,7 @@ const LayoutView: React.FC<Props> = ({ selectedRoom, tables, onBackToGrid, onRef
                 type="text"
                 value={selectedTableData.name}
                 disabled={true}
-                className="w-full px-3 py-2 border rounded-md text-sm border-gray-200 bg-gray-50 cursor-not-allowed"
+                className="w-full px-3 py-2 border rounded-lg text-sm border-gray-200 bg-gray-50 cursor-not-allowed"
                 title={t('tables.table_name_title')}
               />
             </div>
@@ -479,7 +478,7 @@ const LayoutView: React.FC<Props> = ({ selectedRoom, tables, onBackToGrid, onRef
                 onChange={(e) => handleCapacityChange(e.target.value)}
                 disabled={!isEditMode}
                 className={cn(
-                  "w-full px-3 py-2 border rounded-md text-sm",
+                  "w-full px-3 py-2 border rounded-lg text-sm",
                   isEditMode
                     ? "border-gray-300 bg-white"
                     : "border-gray-200 bg-gray-50 cursor-not-allowed"
@@ -496,7 +495,7 @@ const LayoutView: React.FC<Props> = ({ selectedRoom, tables, onBackToGrid, onRef
                 onChange={(e) => handleDropdownShapeChange(e.target.value)}
                 disabled={!isEditMode}
                 className={cn(
-                  "w-full px-3 py-2 border rounded-md text-sm",
+                  "w-full px-3 py-2 border rounded-lg text-sm",
                   isEditMode
                     ? "border-gray-300 bg-white"
                     : "border-gray-200 bg-gray-50 cursor-not-allowed"
@@ -549,7 +548,7 @@ const LayoutView: React.FC<Props> = ({ selectedRoom, tables, onBackToGrid, onRef
             {selectedTableData.latest_invoice_time && (
               <div className="pt-3 border-t border-gray-200">
                 <label className="block text-sm font-medium mb-2">{t('tables.current_bill')}</label>
-                <div className="bg-blue-50 p-3 rounded-md text-sm">
+                <div className="bg-blue-50 p-3 rounded-lg text-sm">
                   <div className="flex justify-between mb-1">
                     <span>{t('tables.started_at')}</span>
                     <span>{formatInvoiceTime(selectedTableData.latest_invoice_time)}</span>
@@ -557,7 +556,7 @@ const LayoutView: React.FC<Props> = ({ selectedRoom, tables, onBackToGrid, onRef
                   {selectedTableOrder && (
                     <div className="flex justify-between items-center pt-2 mt-2 border-t border-blue-200">
                       <span>{t('tables.total_amount')}</span>
-                      <span className="font-bold text-lg text-blue-800">
+                      <span className="font-bold text-lg text-blue-600">
                         {getCombinedOrderTotals(selectedTableOrder).roundedTotal.toFixed(2)}
                       </span>
                     </div>

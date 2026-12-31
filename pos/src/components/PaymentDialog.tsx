@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X, Percent, Coins } from 'lucide-react';
+import { X, Percent, Banknote, CheckCircle2, CreditCard } from 'lucide-react';
 import { usePOSStore } from '../store/pos-store';
 import { formatCurrency } from '@ury/core';
-import { Button, Input, Dialog, DialogContent } from '@ury/ui';
+import { Button, Input, Dialog, DialogContent, cn } from '@ury/ui';
 import { call } from '@ury/core';
 import { DEFAULT_PAYMENT_MODE } from '../data/order-types';
 import { t } from '../i18n';
@@ -163,59 +163,85 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
     }
   };
 
+  const remaining = Math.max(0, finalTotal - paymentsTotal);
+  const change = Math.max(0, paymentsTotal - finalTotal);
+  const paidPercent = finalTotal > 0 ? Math.min(100, (paymentsTotal / finalTotal) * 100) : 0;
+  // Display only: avoids floating point tails such as 0.30000000000000004
+  const displayAmount = (amount: number) => formatCurrency(Math.round(amount * 100) / 100);
+
   return (
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent variant="xlarge" className="bg-white w-full max-w-4xl max-h-[90vh] flex flex-col md:flex-row p-0" showCloseButton={false}>
-        {/* Left Column - Discount and Payment Mode */}
-        <div className="md:w-1/2 p-6 border-b md:border-b-0 md:border-r border-gray-200 overflow-y-auto">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">{t('payment.title')}</h2>
-            <Button
-              onClick={onClose}
-              variant="ghost"
-              size="icon"
-              className="p-2"
-            >
-              <X className="w-5 h-5" />
-            </Button>
+      <DialogContent variant="large" className="flex max-h-[90vh] flex-col p-0" showCloseButton={false}>
+        <div className="flex flex-shrink-0 items-center justify-between px-6 pb-3 pt-5">
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold text-gray-900">{t('payment.title')}</h2>
+            <p className="truncate text-sm text-gray-500">
+              {[invoice, tableLabel].filter(Boolean).join(' • ')}
+            </p>
           </div>
+          <Button onClick={onClose} variant="ghost" size="icon" aria-label={t('common.cancel')}>
+            <X className="h-5 w-5" />
+          </Button>
+        </div>
 
-          {/* Discount Section (conditional) */}
-          {storePosProfile?.enable_discount === 1 && (
-            <div className="space-y-4 mb-6">
-              <h3 className="text-lg font-semibold flex items-center gap-2">
-                <Percent className="w-5 h-5" />
-                {t('payment.apply_discount')}
-              </h3>
-              <div className="flex gap-2">
-                <Input
-                  type="number"
-                  value={discountValue}
-                  onChange={(e) => setDiscountValue(e.target.value)}
-                  placeholder={t('payment.discount_placeholder')}
-                  size="sm"
-                  className="flex-1"
-                />
-                <Button
-                  onClick={handleApplyDiscount}
-                  variant="default"
-                  size="sm"
-                >
-                  {t('common.apply')}
-                </Button>
-              </div>
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-4">
+          {error && (
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3">
+              <p className="text-sm text-red-700">{error}</p>
             </div>
           )}
 
-          {/* Payment Methods Section - Split Payment */}
-          <div className="space-y-4 mb-6">
-            <h3 className="text-lg font-semibold">{t('payment.payment_methods')}</h3>
-            <div className="grid grid-cols-1 gap-3">
+          {/* Total and progress */}
+          <div className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-blue-100 p-4">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-medium text-gray-600">{t('payment.total')}</p>
+                <p className="text-2xl font-extrabold tabular-nums text-gray-900">{formatCurrency(finalTotal)}</p>
+              </div>
+              <div className="text-end">
+                <p className={cn('text-xs font-medium', remaining > 0 ? 'text-orange-700' : 'text-green-700')}>
+                  {change > 0 ? t('payment.change') : t('payment.remaining')}
+                </p>
+                <p className={cn('text-xl font-bold tabular-nums', remaining > 0 ? 'text-orange-700' : 'text-green-700')}>
+                  {displayAmount(change > 0 ? change : remaining)}
+                </p>
+              </div>
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
+              <div
+                className={cn('h-full rounded-full transition-[width]', remaining > 0 ? 'bg-blue-500' : 'bg-green-500')}
+                style={{ width: `${paidPercent}%` }}
+              />
+            </div>
+            <p className="mt-2 text-xs font-medium tabular-nums text-gray-600">
+              {t('payment.total_entered')}: {displayAmount(paymentsTotal)} / {formatCurrency(finalTotal)}
+            </p>
+          </div>
+
+          {/* Payment methods - split payment */}
+          <div>
+            <h3 className="mb-2 text-sm font-bold text-gray-900">{t('payment.payment_methods')}</h3>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {paymentModes.map((mode: any) => {
                 const id = typeof mode === 'string' ? mode : mode.id;
+                const name = typeof mode === 'string' ? mode : mode.name;
+                const hasAmount = parseFloat(paymentInputs[id]) > 0;
                 return (
-                  <div key={id} className="flex items-center gap-3">
-                    <span className="w-24 font-medium">{typeof mode === 'string' ? mode : mode.name}</span>
+                  <label
+                    key={id}
+                    className={cn(
+                      'block cursor-text rounded-xl border bg-white p-3 transition-colors focus-within:border-blue-500',
+                      hasAmount ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-blue-400'
+                    )}
+                  >
+                    <span className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-900">
+                      {/cash/i.test(name) ? (
+                        <Banknote className="h-4 w-4 text-green-600" />
+                      ) : (
+                        <CreditCard className="h-4 w-4 text-blue-600" />
+                      )}
+                      {name}
+                    </span>
                     <Input
                       type="number"
                       min="0"
@@ -224,85 +250,69 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
                       onChange={e => setPaymentInputs(inputs => ({ ...inputs, [id]: e.target.value }))}
                       onFocus={() => handlePaymentInputFocus(id)}
                       placeholder={t('payment.amount_placeholder')}
-                      className="flex-1"
-                      size="sm"
+                      className="font-semibold tabular-nums"
                       disabled={isProcessing}
                     />
-                  </div>
+                  </label>
                 );
               })}
             </div>
-            <div className="flex justify-between mt-2 text-sm">
-              <span className="font-medium">{t('payment.total_entered')}</span>
-              <span className={'text-green-600 font-semibold flex items-center gap-1'}>
-                {formatCurrency(paymentsTotal)} / {formatCurrency(finalTotal)}
-                {paymentsTotal > finalTotal && (
-                  <span className="text-yellow-700 font-semibold">
-                    <Coins className="inline w-4 h-4 ml-1 text-yellow-500" />
-                    <span className="text-yellow-500 font-bold ml-1">{formatCurrency(paymentsTotal - finalTotal)}</span>
-                  </span>
-                )}
-              </span>
-            </div>
           </div>
-        </div>
 
-        {/* Right Column - Order Summary and Pay Button */}
-        <div className="md:w-1/2 p-6 overflow-y-auto">
-          {/* Error Message */}
-          {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-red-700 text-sm">{error}</p>
+          {/* Discount (conditional) */}
+          {storePosProfile?.enable_discount === 1 && (
+            <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
+              <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-gray-900">
+                <Percent className="h-4 w-4" />
+                {t('payment.apply_discount')}
+              </h3>
+              <div className="flex gap-2">
+                <Input
+                  type="number"
+                  value={discountValue}
+                  onChange={(e) => setDiscountValue(e.target.value)}
+                  placeholder={t('payment.discount_placeholder')}
+                  className="flex-1"
+                />
+                <Button onClick={handleApplyDiscount} variant="default">
+                  {t('common.apply')}
+                </Button>
+              </div>
             </div>
           )}
 
-          {/* Order Summary */}
-          <div className="space-y-3 mb-6">
-            <h3 className="text-lg font-semibold">{t('payment.order_summary')}</h3>
-            {tableLabel && (
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">{t('tables.table_name')}</span>
-                <span className="font-medium">{tableLabel}</span>
+          {/* Order summary */}
+          <div className="space-y-1.5 text-sm tabular-nums">
+            <div className="flex justify-between">
+              <span className="text-gray-600">{t('payment.subtotal')}</span>
+              <span className="font-semibold text-gray-900">{formatCurrency(subtotal)}</span>
+            </div>
+            {appliedDiscount > 0 && (
+              <div className="flex justify-between font-semibold text-green-700">
+                <span>{t('payment.discount')}</span>
+                <span>-{formatCurrency(appliedDiscount)}</span>
               </div>
             )}
-            <div className="space-y-2 text-sm">
-              {/* Subtotal (Grand Total) */}
-              <div className="flex justify-between">
-                <span className="text-gray-600">{t('payment.subtotal')}</span>
-                <span>{formatCurrency(subtotal)}</span>
+            {showFinalAdjustment && (
+              <div className="flex justify-between text-blue-700">
+                <span>{t('payment.adjustment')}</span>
+                <span>{roundedFinalAdjustment > 0 ? '+' : ''}{formatCurrency(roundedFinalAdjustment)}</span>
               </div>
-              {/* Discount */}
-              {appliedDiscount > 0 && (
-                <div className="flex justify-between text-green-600">
-                  <span>{t('payment.discount')}</span>
-                  <span>-{formatCurrency(appliedDiscount)}</span>
-                </div>
-              )}
-              {/* Adjustment (if any) */}
-              {showFinalAdjustment && (
-                <div className="flex justify-between text-blue-600">
-                  <span>{t('payment.adjustment')}</span>
-                  <span>{roundedFinalAdjustment > 0 ? '+' : ''}{formatCurrency(roundedFinalAdjustment)}</span>
-                </div>
-              )}
-              {/* Final Total (Rounded) */}
-              <div className="border-t pt-2">
-                <div className="flex justify-between font-semibold text-lg">
-                  <span>{t('payment.total')}</span>
-                  <span>{formatCurrency(finalTotal)}</span>
-                </div>
-              </div>
-            </div>
+            )}
           </div>
+        </div>
 
-          {/* Payment Button */}
+        <div className="flex flex-shrink-0 gap-2 border-t border-gray-200 p-4">
+          <Button onClick={onClose} variant="secondary" className="h-12 px-6">
+            {t('common.cancel')}
+          </Button>
           <Button
             onClick={handlePayment}
             disabled={isProcessing || payments.length === 0}
-            variant={isProcessing || payments.length === 0 ? "secondary" : "default"}
-            className="w-full"
+            className="h-12 flex-1 gap-2 font-bold shadow-md"
           >
-            {isProcessing ? t('payment.processing') : t('payment.pay_button', { amount: formatCurrency(paymentsTotal > 0 ? paymentsTotal : finalTotal) })}
+            <CheckCircle2 className="h-4 w-4" />
+            {isProcessing ? t('payment.processing') : t('payment.pay_button', { amount: displayAmount(paymentsTotal > 0 ? paymentsTotal : finalTotal) })}
           </Button>
         </div>
       </DialogContent>
@@ -310,4 +320,4 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
   );
 };
 
-export default PaymentDialog; 
+export default PaymentDialog;

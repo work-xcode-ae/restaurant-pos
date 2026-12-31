@@ -53,28 +53,39 @@ const TableCard = ({
         }
       }}
       className={cn(
-        'relative flex min-h-[15.5rem] flex-col rounded-lg border-2 bg-white p-4 transition-all',
+        'relative flex min-h-[9.5rem] flex-col rounded-lg border bg-white p-3 transition-[border-color,box-shadow] duration-100',
         isOccupied
-          ? 'border-amber-400 bg-amber-50 text-amber-900'
-          : 'cursor-pointer border-emerald-300 bg-emerald-50 text-emerald-900 hover:border-emerald-400 hover:shadow-md',
+          ? 'border-amber-400'
+          : 'cursor-pointer border-gray-200 hover:border-blue-400 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
         menuOpen ? 'z-20' : 'z-0',
         className
       )}
     >
       <div className="flex flex-1 flex-col">
-        <div className="mb-3 flex items-start justify-between gap-1">
-          <div className="flex min-w-0 items-center gap-2">
-            <div className="shrink-0">
-              <TableShapeIcon shape={table.table_shape || 'Rectangle'} />
-            </div>
-            <span className="truncate text-lg font-semibold text-gray-900" title={mergeGroupLabel ?? table.name}>
+        <div className="mb-3 flex items-start gap-2.5">
+          <span
+            className={cn(
+              'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg',
+              isOccupied ? 'bg-amber-100 text-amber-700' : 'bg-green-100 text-green-700'
+            )}
+          >
+            <TableShapeIcon shape={table.table_shape || 'Rectangle'} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-sm font-bold leading-tight text-gray-900" title={mergeGroupLabel ?? table.name}>
               {table.name}
+            </h3>
+            <span
+              className={cn(
+                'mt-1 inline-flex items-center gap-1.5 text-xs font-semibold',
+                isOccupied ? 'text-amber-700' : 'text-green-700'
+              )}
+            >
+              <span className={cn('h-2 w-2 rounded-full', isOccupied ? 'bg-amber-500' : 'bg-green-500')} />
+              {isOccupied ? t('tables.occupied') : t('tables.available')}
             </span>
           </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <Badge variant={isOccupied ? 'warning' : 'success'} className="whitespace-nowrap">
-              {isOccupied ? t('tables.occupied') : t('tables.available')}
-            </Badge>
+          <div className="-me-1.5 -mt-1.5">
             <TableActionsMenu
               table={table}
               isOpen={menuOpen}
@@ -88,33 +99,25 @@ const TableCard = ({
           </div>
         </div>
 
-        <p
-          className={cn(
-            'mb-2 min-h-[1.25rem] truncate text-xs font-medium',
-            mergeGroupLabel && mergeGroupLabel !== table.name
-              ? 'text-primary-700'
-              : 'invisible'
-          )}
-          title={mergeGroupLabel ?? undefined}
-        >
-          {mergeGroupLabel && mergeGroupLabel !== table.name
-            ? t('tables.merged_with_list', { tables: mergeGroupLabel })
-            : '\u00a0'}
-        </p>
+        {mergeGroupLabel && mergeGroupLabel !== table.name && (
+          <p className="mb-2 truncate text-xs font-medium text-primary-700" title={mergeGroupLabel}>
+            {t('tables.merged_with_list', { tables: mergeGroupLabel })}
+          </p>
+        )}
 
-        <div className="space-y-2 text-sm text-gray-700">
+        <div className="space-y-1.5 text-xs text-gray-600">
           <div className="flex items-center justify-between">
-            <span className="font-medium">{t('tables.room')}</span>
-            <span>{table.restaurant_room}</span>
+            <span>{t('tables.room')}</span>
+            <span className="font-semibold text-gray-900">{table.restaurant_room}</span>
           </div>
           <div className="flex min-h-[1.25rem] items-center justify-between">
-            <span className="font-medium">{t('tables.started_at')}</span>
-            <span>{isOccupied ? formatInvoiceTime(table.latest_invoice_time) : '—'}</span>
+            <span>{t('tables.started_at')}</span>
+            <span className="font-semibold text-gray-900">{isOccupied ? formatInvoiceTime(table.latest_invoice_time) : '—'}</span>
           </div>
           {typeof table.no_of_seats === 'number' && (
             <div className="flex items-center justify-between">
-              <span className="font-medium">{t('tables.seats')}</span>
-              <span className="flex items-center gap-1">
+              <span>{t('tables.seats')}</span>
+              <span className="flex items-center gap-1 font-semibold text-gray-900">
                 <Users className="h-3 w-3" />
                 {table.no_of_seats}
               </span>
@@ -130,15 +133,15 @@ const TableCard = ({
 
       <div
         className={cn(
-          'mt-auto flex min-h-[2.75rem] gap-2 border-t pt-3',
-          isOccupied ? 'border-amber-200' : 'border-transparent'
+          'flex gap-2',
+          isOccupied && 'mt-3 border-t border-gray-200 pt-3'
         )}
       >
         {isOccupied ? (
           <>
             <button
               onClick={onPreview}
-              className="flex flex-1 items-center justify-center gap-2 rounded bg-white py-2 text-xs font-semibold transition hover:bg-amber-100"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gray-100 py-2.5 text-xs font-semibold text-gray-800 transition-colors hover:bg-gray-200"
             >
               <Eye className="h-3 w-3" />
               Preview
@@ -146,7 +149,7 @@ const TableCard = ({
             <button
               onClick={onPrint}
               disabled={isPrinting}
-              className="flex flex-1 items-center justify-center gap-2 rounded bg-white py-2 text-xs font-semibold transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gray-100 py-2.5 text-xs font-semibold text-gray-800 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPrinting ? (
                 <>

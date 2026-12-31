@@ -70,7 +70,7 @@ const SplitGroupPanel = ({ invoiceName, onOpenInvoice }: SplitGroupPanelProps) =
   }
 
   return (
-    <div className="mb-6 rounded-lg border-2 border-primary-200 bg-primary-50/60 p-4">
+    <div className="mb-3 rounded-lg border border-primary-200 bg-primary-50 p-3">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Link2 className="h-4 w-4 text-gray-500" />
@@ -133,7 +133,7 @@ const SplitGroupPanel = ({ invoiceName, onOpenInvoice }: SplitGroupPanelProps) =
                 }
               }}
               className={cn(
-                'flex items-center justify-between rounded-md border px-3 py-2 text-sm',
+                'flex items-center justify-between rounded-lg border px-3 py-2 text-sm',
                 isCurrent
                   ? 'border-primary bg-primary-50/50'
                   : 'cursor-pointer border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50',

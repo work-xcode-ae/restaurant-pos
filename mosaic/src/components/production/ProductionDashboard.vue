@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6">
+  <div class="p-4">
 
     <!-- Loading -->
     <div v-if="loading" class="text-center py-10">
@@ -11,7 +11,7 @@
     <!-- Production Cards -->
     <div
       v-else
-      class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+      class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"
     >
       <ProductionCard
         v-for="unit in dashboard"

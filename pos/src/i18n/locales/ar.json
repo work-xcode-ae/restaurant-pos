@@ -88,6 +88,8 @@
         "discount": "الخصم",
         "adjustment": "التسوية",
         "total": "الإجمالي",
+        "remaining": "المتبقي",
+        "change": "الباقي للعميل",
         "pay_button": "دفع {{amount}}",
         "processing": "جاري المعالجة..."
     },

@@ -49,7 +49,7 @@ const MergedBillPanel = ({ order, onOpenSecondary }: MergedBillPanelProps) => {
     (order.rounded_total ?? 0) + (order.custom_merged_total ?? 0);
 
   return (
-    <div className="mb-6 rounded-lg border-2 border-primary-200 bg-primary-50/60 p-4">
+    <div className="mb-3 rounded-lg border border-primary-200 bg-primary-50 p-3">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Link2 className="h-4 w-4 text-gray-500" />
@@ -68,7 +68,7 @@ const MergedBillPanel = ({ order, onOpenSecondary }: MergedBillPanelProps) => {
         )}
       </div>
 
-      <div className="mb-3 flex items-center justify-between rounded-md border border-gray-200 bg-white px-3 py-2 text-sm">
+      <div className="mb-3 flex items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm">
         <span className="font-medium text-gray-900">{secondaryName}</span>
         <span className="font-semibold text-gray-900 tabular-nums">
           {formatCurrency(Math.round(order.custom_merged_total ?? 0))}
@@ -86,7 +86,7 @@ const MergedBillPanel = ({ order, onOpenSecondary }: MergedBillPanelProps) => {
           {items.map((item) => (
             <div
               key={item.name}
-              className="flex items-center justify-between rounded-md border border-gray-200 bg-white px-3 py-2 text-sm"
+              className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
             >
               <span className="truncate text-gray-900">{item.item_name}</span>
               <span className="ms-2 shrink-0 text-gray-600 tabular-nums">

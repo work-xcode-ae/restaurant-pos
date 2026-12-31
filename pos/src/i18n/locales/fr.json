@@ -82,6 +82,8 @@
     "discount": "Remise",
     "adjustment": "Ajustement",
     "total": "Total",
+    "remaining": "Restant",
+    "change": "Monnaie",
     "pay_button": "Payer {{amount}}",
     "processing": "Traitement..."
   },

@@ -7,7 +7,6 @@ import { getRooms, getTables, getTableCount, getVacantTablesForBranch, mergeTabl
 import { getMergeGroupMembers, formatMergedTableLabelFromGroup, getTableRenderGroups, sortTablesByMergeGroups } from '../lib/table-utils';
 import { Spinner } from '@ury/ui';
 import { Button } from '@ury/ui';
-import { Badge } from '@ury/ui';
 import { DINE_IN } from '../data/order-types';
 import { captainTransfer, getTableOrder, tableTransfer } from '../lib/order-api';
 import { printOrder } from '../lib/print';
@@ -424,10 +423,10 @@ const TableView = () => {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-4 bg-white border-b border-gray-200">
-        <div className="max-w-screen-xl mx-auto">
+      <div className="p-3 bg-white border-b border-gray-200">
+        <div>
           <div className="flex flex-col gap-3">
-            <div className="flex justify-between items-start gap-4">
+            <div className="flex justify-between items-center gap-4">
               <div className="flex flex-wrap gap-2">
                 {loadingRooms && (
                   <div className="flex-1 min-w-[160px]">
@@ -448,22 +447,29 @@ const TableView = () => {
                     variant="tab"
                     data-selected={selectedRoom === room.name}
                     onClick={() => handleRoomChange(room.name)}
-                    className="h-fit"
                   >
                     {room.name}
                     {typeof roomCounts[room.name] === 'number' ? (
-                      <Badge variant="outline" className="ml-2 bg-white/60">
-                        {roomCounts[room.name]}
-                      </Badge>
+                      <span className="ms-2 tabular-nums text-gray-500">{roomCounts[room.name]}</span>
                     ) : null}
                   </Button>
                 ))}
               </div>
 
-              <div className="flex-shrink-0">
+              <div className="flex flex-shrink-0 items-center gap-4">
+                <div className="flex items-center gap-4 text-xs font-medium text-gray-600">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-green-500" />
+                    {t('tables.available')}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-amber-500" />
+                    {t('tables.occupied')}
+                  </span>
+                </div>
                 <Button
                   variant="tab"
-                  className="flex items-center gap-2 text-sm"
+                  className="gap-2"
                   onClick={() => handleLayoutView()}
                 >
                   <Layout className="w-4 h-4" />
@@ -475,8 +481,8 @@ const TableView = () => {
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto bg-gray-50 p-6">
-        <div className="max-w-screen-xl mx-auto h-full">
+      <div className="min-h-0 flex-1 overflow-auto bg-gray-50 p-4">
+        <div className="h-full">
           {error && !loadingTables ? (
             <div className="h-full flex flex-col items-center justify-center gap-3 text-red-500">
               <AlertTriangle className="w-10 h-10" />
@@ -490,14 +496,14 @@ const TableView = () => {
               <p>{t('tables.no_tables_found')}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
               {tableRenderGroups.map((group) =>
                 group.length === 1 ? (
                   renderTableCard(group[0])
                 ) : (
                   <div
                     key={group.map((t) => t.name).join('-')}
-                    className="col-span-full flex flex-wrap items-stretch gap-y-2 rounded-lg border border-blue-200/70 bg-blue-50/40 p-2"
+                    className="col-span-full flex flex-wrap items-stretch gap-y-2 rounded-xl border border-blue-200 bg-blue-50 p-2"
                   >
                     {group.map((table, index) => (
                       <Fragment key={table.name}>
@@ -564,22 +570,6 @@ const TableView = () => {
         currentCaptain={captainTransferContext?.currentCaptain ?? ''}
         onConfirm={handleCaptainTransferConfirm}
       />
-
-      {/* Status Legend */}
-      <div className="flex-shrink-0 p-3 bg-white border-t border-gray-200">
-        <div className="max-w-screen-xl mx-auto">
-          <div className="flex items-center justify-center gap-6 text-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-green-100 border border-green-300 rounded"></div>
-              <span>{t('tables.available')}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-red-100 border border-red-300 rounded"></div>
-              <span>{t('tables.occupied')}</span>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

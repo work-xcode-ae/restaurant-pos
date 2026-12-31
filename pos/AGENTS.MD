@@ -69,7 +69,7 @@ pos/
 │   │   ├── CommentDialog.tsx # Order-level comment editor
 │   │   ├── POSOpeningDialog.tsx # POS not opened / not closed error screen
 │   │   ├── POSOpeningProvider.tsx  # Checks POS opening entry on mount
-│   │   ├── OrderStatusSidebar.tsx  # Status filter tabs (Draft, Paid…)
+│   │   ├── OrderStatusTabs.tsx  # Status filter tabs (Draft, Paid…)
 │   │   ├── AuthGuard.tsx     # Redirects unauthenticated users
 │   │   ├── InitialLoader.tsx # Splash screen during boot
 │   │   ├── Spotlight.tsx     # Keyboard shortcut overlay

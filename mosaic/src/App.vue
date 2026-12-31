@@ -1,9 +1,9 @@
 <template>
   <Header />
 
-  <div class="bg-slate-300 min-h-screen">
+  <main class="min-h-[calc(100vh-4rem)] bg-gray-50">
     <router-view />
-  </div>
+  </main>
 </template>
 
 <script>

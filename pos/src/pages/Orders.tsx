@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Clock, User, UserCheck, Receipt, Printer, Pencil, X, GitBranch, GitMerge } from 'lucide-react';
-import { Badge, Button, Card, CardContent } from '@ury/ui';
+import { Clock, CreditCard, User, UserCheck, Receipt, Printer, Pencil, X, GitBranch, GitMerge } from 'lucide-react';
+import { Badge, Button, Card, CardContent, cn } from '@ury/ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@ury/ui';
 import { showToast } from '@ury/ui';
-import OrderStatusSidebar from '../components/OrderStatusSidebar';
+import OrderStatusTabs from '../components/OrderStatusTabs';
 import { useRootStore } from '../store/root-store';
 import { formatCurrency } from '@ury/core';
 import { Spinner } from '@ury/ui';
@@ -342,7 +342,7 @@ export default function Orders() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex items-center justify-center h-full">
         <div className="text-center">
           <p className="text-xl font-semibold text-red-600 mb-2">Failed to load orders</p>
           <p className="text-gray-600">{error}</p>
@@ -353,15 +353,13 @@ export default function Orders() {
 
   return (
     <div className="flex h-full overflow-hidden">
-      {/* Left Sidebar - Order Types */}
-      <OrderStatusSidebar
-        selectedStatus={selectedStatus}
-        setSelectedStatus={setSelectedStatus}
-      />
-
-      {/* Middle Section - Order Cards */}
+      {/* Order list */}
       <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-        <div className="flex-1 overflow-y-auto bg-gray-50 p-4 pb-40">
+        <OrderStatusTabs
+          selectedStatus={selectedStatus}
+          setSelectedStatus={setSelectedStatus}
+        />
+        <div className="flex-1 overflow-y-auto bg-gray-50 p-4">
           {orderLoading ? (
             <div className="flex items-center justify-center h-full">
               <Spinner  message={t('common.loading')} />
@@ -371,7 +369,7 @@ export default function Orders() {
               <p className="text-gray-500">{t('orders.no_orders_found')}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-screen-xl mx-auto">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
               {orders.map((order) => {
                 const splitBill = isSplitBill(order);
                 const mergedBill = isMergedBill(order);
@@ -382,15 +380,15 @@ export default function Orders() {
                 return (
                 <Card 
                   key={order.name} 
-                  className={`p-0 bg-white hover:shadow-md transition-shadow flex flex-col overflow-hidden cursor-pointer ${
-                    selectedOrder?.name === order.name ? 'ring-2 ring-blue-500 shadow-lg' : ''
+                  className={`p-0 bg-white shadow-none hover:border-blue-400 hover:shadow-md transition-[border-color,box-shadow] flex flex-col overflow-hidden cursor-pointer ${
+                    selectedOrder?.name === order.name ? 'ring-2 ring-blue-500 shadow-md' : ''
                   } ${splitBill || mergedBill ? 'border-s-4 border-s-primary-500' : ''}`}
                   onClick={() => handleOrderClick(order)}
                 >
                   <CardContent className="p-0 flex flex-col h-full">
-                    <div className="p-3 bg-gray-50 border-b">
+                    <div className="p-3 pb-2">
                     <div className="mb-1 flex items-center justify-between gap-2">
-                      <h3 className="font-medium text-gray-900 text-sm truncate" title={order.name}>
+                      <h3 className="font-bold text-gray-900 text-sm truncate" title={order.name}>
                         {order.name}
                       </h3>
                       <div className="flex shrink-0 items-center gap-1">
@@ -446,9 +444,9 @@ export default function Orders() {
                     </div>
 
                     {/* Content section - matches MenuCard padding and structure */}
-                    <div className="flex-1 p-3 flex flex-col">
+                    <div className="flex-1 p-3 pt-2 border-t border-gray-100 flex flex-col">
                       <div className="">
-                        <p className="text-sm text-gray-900">{order.customer}</p>
+                        <p className="mb-1 truncate text-sm font-medium text-gray-900">{order.customer}</p>
                       </div>
 
                       <div className="flex items-center gap-2 text-xs text-gray-500">
@@ -458,7 +456,7 @@ export default function Orders() {
 
                       {/* Total - pushed to bottom like MenuCard */}
                       <div className="mt-auto pt-2">
-                        <span className="text-sm font-semibold text-gray-900 tabular-nums">
+                        <span className="text-base font-bold text-blue-600 tabular-nums">
                           {formatCurrency(cardTotal)}
                         </span>
                       </div>
@@ -503,7 +501,7 @@ export default function Orders() {
       </div>
 
       {/* Right Section - Order Details */}
-      <div className="w-96 flex-shrink-0 bg-white border-s border-gray-200 flex flex-col h-full">
+      <div className="w-[24rem] xl:w-[28rem] flex-shrink-0 bg-white border-s border-gray-200 flex flex-col h-full">
         {!selectedOrder ? (
           <div className="text-center h-full flex flex-col items-center justify-center text-gray-500 p-6">
             <p className="text-lg font-medium mb-2">{t('order.select_to_view')}</p>
@@ -521,9 +519,9 @@ export default function Orders() {
         ) : (
           <>
             {/* Fixed Header */}
-            <div className="sticky top-0 start-0 end-0 z-20 border-b border-gray-200 bg-white px-6 py-4">
+            <div className="sticky top-0 start-0 end-0 z-20 border-b border-gray-200 bg-white p-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="min-w-0 flex-1 truncate text-xl font-semibold text-gray-900">
+                <h2 className="min-w-0 flex-1 truncate text-base font-bold text-gray-900">
                   {selectedOrder.name}
                 </h2>
                 <div className="flex shrink-0 items-center gap-2">
@@ -539,7 +537,7 @@ export default function Orders() {
                       />
                       <button
                         type="button"
-                        className="inline-flex items-center justify-center rounded-md p-2 bg-gray-100 hover:bg-gray-200 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2 bg-gray-100 hover:bg-gray-200 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         aria-label="Edit order"
                         onClick={handleEditOrder}
                         disabled={editLoading}
@@ -549,7 +547,7 @@ export default function Orders() {
                       </button>
                       <button
                         type="button"
-                        className="inline-flex items-center justify-center rounded-md p-2 bg-gray-100 hover:bg-gray-200 text-red-600 focus:outline-none focus:ring-2 focus:ring-red-500"
+                        className="inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2 bg-gray-100 hover:bg-gray-200 text-red-600 focus:outline-none focus:ring-2 focus:ring-red-500"
                         aria-label="Cancel order"
                         onClick={() => setCancelDialogOpen(true)}
                       >
@@ -621,7 +619,7 @@ export default function Orders() {
               </DialogContent>
             </Dialog>
             {/* Scrollable Content Area */}
-            <div className="flex-1 overflow-y-auto p-6 pb-40">
+            <div className="min-h-0 flex-1 overflow-y-auto bg-gray-50 p-3">
               <SplitGroupPanel
                 invoiceName={selectedOrder.name}
                 onOpenInvoice={openRelatedInvoice}
@@ -632,7 +630,7 @@ export default function Orders() {
                 onOpenSecondary={openSecondaryInvoice}
               />
 
-              <div className="mb-6">
+              <div className="mb-3 rounded-lg border border-gray-200 bg-white p-3">
                 <div className="grid grid-cols-2 gap-4">
                   {/* First column: customer and time */}
                   <div className="space-y-3">
@@ -662,13 +660,13 @@ export default function Orders() {
               </div>
 
               {/* Order Items */}
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('order.items_title')}</h3>
-                <div className="space-y-3">
+              <div className="mb-3">
+                <h3 className="mb-2 text-sm font-bold text-gray-900">{t('order.items_title')}</h3>
+                <div className="space-y-2">
                   {selectedOrderItems.map((item, index) => (
-                    <div key={index} className="flex justify-between items-start py-2 border-b border-gray-100">
+                    <div key={index} className="flex justify-between items-center gap-3 rounded-lg border border-gray-200 bg-white p-2.5">
                       <div className="flex-1">
-                        <p className="text-sm font-medium text-gray-900">{item.item_name}</p>
+                        <p className="text-sm font-semibold text-gray-900">{item.item_name}</p>
                         <p className="text-xs text-gray-500">Qty: {item.qty}</p>
                       </div>
                       <div className="text-right">
@@ -683,8 +681,8 @@ export default function Orders() {
 
               {/* Taxes */}
               {selectedOrderTaxes.length > 0 && (
-                <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('order.taxes_charges')}</h3>
+                <div className="rounded-lg border border-gray-200 bg-white p-3">
+                  <h3 className="mb-2 text-sm font-bold text-gray-900">{t('order.taxes_charges')}</h3>
                   <div className="space-y-2">
                     {selectedOrderTaxes.map((tax, index) => (
                       <div key={index} className="flex justify-between items-center py-1">
@@ -699,24 +697,35 @@ export default function Orders() {
               )}
             </div>
 
-            {/* Sticky Bottom Section - Single Row: Print | Payment | Total */}
-            <div className="border-t border-gray-200 p-6 bg-gray-50 sticky bottom-0 start-0 end-0 z-10">
-              <div className="flex items-center gap-3 w-full">
-                {/* Print Icon Button */}
+            {/* Total, print and payment */}
+            <div className="flex-shrink-0 border-t border-gray-200 bg-white p-3">
+              <div className="mb-3 flex items-center justify-between rounded-lg bg-gradient-to-r from-blue-50 to-blue-100 p-3">
+                <span className="text-sm font-extrabold text-gray-900">
+                  {isMergedBill(selectedOrder) ? t('bill_merge.combined_total') : t('payment.total')}
+                </span>
+                <span className="text-xl font-extrabold tabular-nums text-blue-600">
+                  {formatCurrency(
+                    isMergedBill(selectedOrder) ? selectedOrderTotals.roundedTotal : selectedOrder.rounded_total
+                  )}
+                </span>
+              </div>
+              <div className="flex gap-2">
                 <Button
-                  variant="outline"
-                  size="icon"
-                  className="flex-shrink-0"
+                  variant="ghost"
+                  className={cn(
+                    'h-12 gap-2 bg-orange-50 px-5 font-semibold text-orange-700 hover:bg-orange-100 hover:text-orange-800',
+                    !isOrderEditable(selectedOrder.status) && 'flex-1'
+                  )}
                   onClick={handlePrintOrder}
-                  aria-label="Print"
                   disabled={isPrinting}
                 >
-                  {isPrinting ? <Spinner className="w-5 h-5" hideMessage  message={t('common.loading')} /> : <Printer className="w-5 h-5" />}
+                  {isPrinting ? <Spinner className="w-5 h-5" hideMessage message={t('common.loading')} /> : <Printer className="w-4 h-4" />}
+                  {t('order.print')}
                 </Button>
-                {/* Payment Button - Only show for Draft, Unbilled, and Recently Paid orders */}
+                {/* Payment - only for Draft, Unbilled, and Recently Paid orders */}
                 {isOrderEditable(selectedOrder.status) && (
                   <Button
-                    className="flex-1"
+                    className="h-12 flex-1 gap-2 font-bold shadow-md"
                     onClick={() => {
                       if (String(selectedOrder.invoice_printed) === '0') {
                         showToast.error(t('errors.please_print_first'));
@@ -725,20 +734,10 @@ export default function Orders() {
                       setShowPaymentDialog(true);
                     }}
                   >
+                    <CreditCard className="h-4 w-4" />
                     {t('order.payment')}
                   </Button>
                 )}
-                {/* Total */}
-                <span className="ms-auto text-xl font-bold text-gray-900 whitespace-nowrap">
-                  {isMergedBill(selectedOrder) ? (
-                    <span className="flex flex-col items-end leading-tight">
-                      <span className="text-xs font-medium text-gray-500">{t('bill_merge.combined_total')}</span>
-                      <span>{formatCurrency(selectedOrderTotals.roundedTotal)}</span>
-                    </span>
-                  ) : (
-                    formatCurrency(selectedOrder.rounded_total)
-                  )}
-                </span>
               </div>
             </div>
           </>

@@ -102,9 +102,9 @@ const TableSelectionDialog: React.FC<Props> = ({ onClose }) => {
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="bg-white rounded-lg w-full h-5/6 max-w-2xl mx-auto p-0 overflow-y-auto">
+      <DialogContent className="bg-white w-full h-5/6 max-w-3xl mx-auto p-0 overflow-y-auto">
         <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-          <h2 className="text-lg font-semibold text-gray-900">{t('common.select_table_title')}</h2>
+          <h2 className="text-lg font-bold text-gray-900">{t('common.select_table_title')}</h2>
           <Button onClick={onClose} variant="ghost" size="icon">
             <X className="w-5 h-5" />
           </Button>
@@ -133,7 +133,6 @@ const TableSelectionDialog: React.FC<Props> = ({ onClose }) => {
                   onClick={() => setSelectedRoom(room.name)}
                   variant="tab"
                   data-selected={selectedRoom === room.name}
-                  className="h-fit"
                 >
                   {room.name}
                 </Button>
@@ -157,7 +156,7 @@ const TableSelectionDialog: React.FC<Props> = ({ onClose }) => {
               <span>{t('common.no_tables_found')}</span>
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-6">
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
               {tables.map(table => (
                 <Button
                   key={table.name}
@@ -167,12 +166,12 @@ const TableSelectionDialog: React.FC<Props> = ({ onClose }) => {
                   }}
                   variant="outline"
                   className={cn(
-                    'h-fit p-4 rounded-lg border-2 flex flex-col items-center gap-2 transition-colors relative',
+                    'h-fit p-4 rounded-lg border flex flex-col items-center gap-2 transition-colors relative',
                     selectedTable === table.name
                       ? 'border-primary-600 bg-primary-50'
                       : table.occupied === 1
-                      ? 'border-amber-500 bg-amber-50 hover:border-amber-600 hover:bg-amber-100'
-                      : 'border-gray-200 hover:border-primary-300 hover:bg-gray-50',
+                      ? 'border-amber-400 bg-amber-50 hover:border-amber-500 hover:bg-amber-100'
+                      : 'border-gray-200 bg-white hover:border-primary-400 hover:bg-white hover:shadow-md',
                     'focus-visible:ring-2 focus-visible:ring-primary-600',
                   )}
                 >
@@ -180,11 +179,11 @@ const TableSelectionDialog: React.FC<Props> = ({ onClose }) => {
                     shape={table.table_shape}
                     className={cn(
                       'w-8 h-8',
-                      table.occupied === 1 ? 'text-amber-500' : 'text-gray-500'
+                      table.occupied === 1 ? 'text-amber-600' : 'text-green-600'
                     )}
                   />
                   <div className="text-center">
-                    <div className="font-medium">{table.name}</div>
+                    <div className="font-bold text-gray-900">{table.name}</div>
                     {(() => {
                       const members = getMergeGroupMembers(table, tables);
                       const label =

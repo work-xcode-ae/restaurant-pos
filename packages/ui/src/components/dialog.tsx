@@ -34,7 +34,7 @@ const overlayVariants = cva(
 )
 
 const contentVariants = cva(
-  "relative bg-white rounded-lg shadow-lg max-h-[90vh] overflow-hidden",
+  "relative bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-hidden",
   {
     variants: {
       variant: {
@@ -151,7 +151,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <h2
     ref={ref}
-    className={cn("text-lg font-semibold leading-none tracking-tight", className)}
+    className={cn("text-lg font-bold leading-none text-gray-900 tracking-tight", className)}
     {...props}
   />
 ))

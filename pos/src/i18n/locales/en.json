@@ -82,6 +82,8 @@
     "discount": "Discount",
     "adjustment": "Adjustment",
     "total": "Total",
+    "remaining": "Remaining",
+    "change": "Change",
     "pay_button": "Pay {{amount}}",
     "processing": "Processing..."
   },
