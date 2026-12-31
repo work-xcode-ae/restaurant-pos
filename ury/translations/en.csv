@@ -1,0 +1,40 @@
+URY,XPOS
+URY Setup,XPOS Setup
+URY Cost Of Goods,XPOS Cost Of Goods
+URY Daily P and L,XPOS Daily P and L
+URY Fixed Expenses,XPOS Fixed Expenses
+URY KOT,KOT
+URY KOT Error Log,KOT Error Log
+URY KOT Items,KOT Items
+URY Materials,XPOS Materials
+URY Menu,Menu
+URY Menu Course,Menu Course
+URY Menu Item,Menu Item
+URY Merged POS Invoice Detail,XPOS Merged POS Invoice Detail
+URY Notification Recipient,XPOS Notification Recipient
+URY Order,XPOS Order
+URY Order Item,XPOS Order Item
+URY P and L Breakup,XPOS P and L Breakup
+URY P and L Materials,XPOS P and L Materials
+URY Printer Settings,XPOS Printer Settings
+URY Production Item Groups,XPOS Production Item Groups
+URY Production Unit,Production Unit
+URY Report Settings,XPOS Report Settings
+URY Restaurant,Restaurant
+URY Room,Room
+URY Table,Table
+URY User,XPOS User
+URY Variable Expenses,XPOS Variable Expenses
+URY Manager,XPOS Manager
+URY Captain,XPOS Captain
+URY Cashier,XPOS Cashier
+URY Waiter Order Slip,XPOS Waiter Order Slip
+URY Last Aggregator Invoice,Last Aggregator Invoice
+URY Last Invoice,Last Invoice
+URY Order Number,Order Number
+URY KOT Naming Series,KOT Naming Series
+URY pos restrictions,POS Restrictions
+URY pos restrictions ,POS Restrictions
+Show Item Image In URY Pos,Show Item Image In POS
+Missing URY Report Settings,Missing XPOS Report Settings
+Please set up URY Report Settings for the selected branch: <strong>{0}</strong>,Please set up XPOS Report Settings for the selected branch: <strong>{0}</strong>

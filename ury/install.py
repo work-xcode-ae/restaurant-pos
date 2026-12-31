@@ -5,10 +5,10 @@ from ury.setup import after_install as setup
 
 def after_install():
     try:
-        print("Setting up URY...")
+        print("Setting up XPOS...")
         setup()
         
-        click.secho("Thank you for installing URY App!", fg="green")
+        click.secho("Thank you for installing XPOS!", fg="green")
 
         
     except:

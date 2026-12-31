@@ -1,5 +1,5 @@
 
-# Restaurant POS for ERPNext v15
+# XPOS: restaurant POS for ERPNext v15
 
 This is a modified version of [URY](https://github.com/ury-erp/ury) by Tridz Technologies, based on URY 0.2.2 (August 2026) and changed from December 2026 onwards. The Frappe app name is still `ury`. It is licensed under [AGPL-3.0](LICENSE), like the original.
 
@@ -8,6 +8,7 @@ Changes from URY 0.2.2:
 - Split bills add up to the original rounded total.
 - The logo and title come from the site's own settings.
 - The POS and kitchen screens have a new design.
+- The app is shown as XPOS in ERPNext, with its own logo and shorter labels. Internal names (the `ury` app, its DocTypes and roles) are unchanged.
 
 The original README follows.
 
