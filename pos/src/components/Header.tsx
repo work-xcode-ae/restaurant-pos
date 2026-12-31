@@ -2,44 +2,29 @@ import { useState, useEffect, useRef } from 'react';
 import { t } from '../i18n';
 import { Link, useLocation } from 'react-router-dom';
 import { 
-  Command,
-  User,
   ChevronDown,
   Monitor,
   LogOut,
   RefreshCw,
 } from 'lucide-react';
-import { Button, Input } from '@ury/ui';
+import { Button } from '@ury/ui';
 import { useRootStore } from '../store/root-store';
 import { usePOSStore } from '../store/pos-store';
 import type { RootState } from '../store/root-store';
 import { getBranding, logout } from '@ury/core';
 import { showToast } from '@ury/ui';
+import Clock from './Clock';
+import SearchInput from './SearchInput';
 
 const Header = () => {
   const branding = getBranding();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const user = useRootStore((state: RootState) => state.user);
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const location = useLocation();
-  const { searchQuery, setSearchQuery } = usePOSStore();
+  const posProfile = usePOSStore((state) => state.posProfile);
   const { orderSearchQuery, setOrderSearchQuery } = useRootStore();
   const [orderSearchInput, setOrderSearchInput] = useState(orderSearchQuery);
-
-  // Determine placeholder and handlers based on route
-  let searchPlaceholder = t('header.search_placeholder_default');
-  let searchValue: string | undefined = undefined;
-  let searchOnChange: ((e: React.ChangeEvent<HTMLInputElement>) => void) | undefined = undefined;
-  if (location.pathname === '/orders') {
-    searchPlaceholder = t('header.search_placeholder_orders');
-    searchValue = orderSearchInput;
-    searchOnChange = (e) => setOrderSearchInput(e.target.value);
-  } else if (location.pathname === '/') {
-    searchPlaceholder = t('header.search_placeholder_menu');
-    searchValue = searchQuery;
-    searchOnChange = (e) => setSearchQuery(e.target.value);
-  }
 
   // Debounce order search
   useEffect(() => {
@@ -71,17 +56,6 @@ const Header = () => {
     };
   }, []);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
   const handleUserMenuToggle = () => {
     setShowUserMenu(!showUserMenu);
   };
@@ -105,37 +79,37 @@ const Header = () => {
   };
 
   return (
-    <header className="bg-white border-b border-gray-200">
-      <div className="flex items-center justify-between h-16 px-6">
-        {/* Logo */}
-        <div className="flex items-center">
-        <Link to="/" className="flex items-center gap-3">
+    <header className="relative z-20 bg-white shadow-sm border-b border-gray-200">
+      <div className="flex items-center justify-between gap-6 h-16 ps-3 pe-6">
+        <div className="flex min-w-0 items-center gap-4">
+          <Link to="/" className="flex-shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
             {branding.app_logo ? (
               <img
                 src={branding.app_logo}
                 alt={branding.app_name}
-                className="h-10 w-auto max-w-[12rem] object-contain"
+                className="h-10 min-w-10 w-auto max-w-[10rem] object-contain"
               />
             ) : (
-              <span className="text-lg font-semibold text-gray-900">{branding.app_name}</span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 text-lg font-bold text-white shadow-md">
+                {branding.app_name.charAt(0).toUpperCase()}
+              </span>
             )}
           </Link>
+          <div className="min-w-0">
+            <p className="truncate text-base font-bold leading-tight text-gray-900">{branding.app_name}</p>
+            <p className="truncate text-xs text-gray-500">{posProfile?.name}</p>
+          </div>
+          <Clock />
         </div>
 
-        {/* Search Bar */}
-        <div className="px-4 py-2 flex-1 flex items-center max-w-2xl mx-8  bg-gray-50 hover:bg-gray-100 border border-input rounded-md">
-            <Input
-              ref={searchInputRef}
-              placeholder={searchPlaceholder}
-              className="h-fit p-0 w-full bg-transparent border-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
-              value={searchValue}
-              onChange={searchOnChange}
-            />
-            <div className="flex items-center gap-2 text-gray-400">
-              <Command className="w-4 h-4" />
-              <span>K</span>
-            </div>
-        </div>
+        {location.pathname === '/orders' && (
+          <SearchInput
+            className="max-w-xl"
+            value={orderSearchInput}
+            onChange={setOrderSearchInput}
+            placeholder={t('header.search_placeholder_orders')}
+          />
+        )}
 
         {/* Right side actions */}
         <div className="flex items-center gap-4">
@@ -146,10 +120,10 @@ const Header = () => {
               variant="ghost"
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
             >
-              <div className="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center">
-                <User className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-sm font-medium">{user?.full_name || 'User'}</span>
+              <span className="text-sm font-semibold text-gray-900">{user?.full_name || 'User'}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white shadow-sm">
+                {(user?.full_name || 'User').slice(0, 2).toUpperCase()}
+              </span>
               <ChevronDown className="w-4 h-4" />
             </Button>
 

@@ -55,7 +55,7 @@ const OrderTypeSelect = ({ disabled }: OrderTypeSelectProps) => {
 
   return (
     <div>
-      <div className="flex gap-2 overflow-x-auto pb-2 -mx-2 px-2">
+      <div className="flex gap-1 xl:gap-1.5 overflow-x-auto pb-1">
         {ORDER_TYPES.map(({ value, icon: Icon }) => {
           const isDineIn = value === DINE_IN;
           const isDisabled = disabled || (isDineIn && isRestrictedFromTableOrders) || isUpdatingOrder;
@@ -66,9 +66,9 @@ const OrderTypeSelect = ({ disabled }: OrderTypeSelectProps) => {
               onClick={() => handleOrderTypeSelect(value)}
               variant={selectedOrderType === value ? 'default' : 'outline'}
               className={cn(
-                'h-fit flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap bg-white border transition-colors',
+                'h-14 min-w-fit flex-1 flex-col gap-1 px-1 rounded-lg text-[11px] xl:text-xs font-medium whitespace-nowrap bg-white border transition-colors',
                 selectedOrderType === value
-                ? 'text-primary-700 bg-primary-50 border-primary-600 hover:bg-primary-50'
+                ? 'text-blue-700 bg-blue-50 border-blue-500 ring-1 ring-inset ring-blue-500 hover:bg-blue-50'
                 : 'text-gray-700 border-gray-200 hover:bg-gray-50',
                 isDisabled && 'opacity-50 cursor-not-allowed'
               )}

@@ -32,6 +32,8 @@
     "logout": "Logout"
   },
   "menu": {
+    "grid_view": "Grid view",
+    "list_view": "List view",
     "special_items": "Special Items"
   },
   "pos_sidebar": {
@@ -43,6 +45,9 @@
     "empty_subtitle": "Add items to get started with your order",
     "click_to_add": "Click items to add them",
     "double_click_hint": "Double-click for customization options",
+    "title": "Order Cart",
+    "clear": "Clear",
+    "total_quantity": "Total Quantity",
     "clear_cart": "Clear cart",
     "total": "Total",
     "add_new_order": "Add New Order",
@@ -50,6 +55,7 @@
     "updating_order": "Updating Order...",
     "processing_order": "Processing Order...",
     "loading_order": "Loading order details...",
+    "remove_item": "Remove item",
     "edit_item": "Edit item",
     "add_comment": "Add comment",
     "edit_comment": "Edit comment"

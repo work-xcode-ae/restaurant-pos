@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Footer from './components/Footer';
 import Header from './components/Header';
+import NavRail from './components/NavRail';
 import Orders from './pages/Orders';
 import POS from './pages/POS';
 import Table from './pages/Table';
@@ -36,14 +36,16 @@ function App() {
             <Router basename="/pos">
               <div className="flex flex-col h-screen bg-gray-100 font-inter">
                 <Header />
-                <div className="flex-1 overflow-hidden">
-                  <Routes>
-                    <Route path="/" element={<POS/>} />
-                    <Route path="/orders" element={<Orders />} />
-                    <Route path="/table" element={<Table />} />
-                  </Routes>
+                <div className="flex min-h-0 flex-1">
+                  <NavRail />
+                  <main className="min-w-0 flex-1 overflow-hidden">
+                    <Routes>
+                      <Route path="/" element={<POS/>} />
+                      <Route path="/orders" element={<Orders />} />
+                      <Route path="/table" element={<Table />} />
+                    </Routes>
+                  </main>
                 </div>
-                <Footer />
               </div>
             </Router>
           </POSOpeningProvider>

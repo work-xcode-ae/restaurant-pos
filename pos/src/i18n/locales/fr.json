@@ -32,6 +32,8 @@
     "logout": "Déconnexion"
   },
   "menu": {
+    "grid_view": "Vue en grille",
+    "list_view": "Vue en liste",
     "special_items": "Plats spéciaux"
   },
   "pos_sidebar": {
@@ -43,6 +45,9 @@
     "empty_subtitle": "Ajoutez des articles pour commencer votre commande",
     "click_to_add": "Cliquez sur les articles pour les ajouter",
     "double_click_hint": "Double-cliquez pour les options de personnalisation",
+    "title": "Panier",
+    "clear": "Vider",
+    "total_quantity": "Quantité totale",
     "clear_cart": "Vider le panier",
     "total": "Total",
     "add_new_order": "Nouvelle commande",
@@ -50,6 +55,7 @@
     "updating_order": "Mise à jour...",
     "processing_order": "Traitement en cours...",
     "loading_order": "Chargement des détails de la commande...",
+    "remove_item": "Retirer l'article",
     "edit_item": "Modifier l'article",
     "add_comment": "Ajouter un commentaire",
     "edit_comment": "Modifier le commentaire"

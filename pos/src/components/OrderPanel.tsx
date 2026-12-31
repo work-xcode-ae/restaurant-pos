@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Trash2, Edit, FrownIcon, Plus, Loader2, MessageSquare } from 'lucide-react';
+import { Trash2, Edit, Plus, Minus, Loader2, MessageSquare, Send, ShoppingBag, X } from 'lucide-react';
 import { usePOSStore } from '../store/pos-store';
 import { cn } from '@ury/ui';
 import { formatCurrency } from '@ury/core';
 import { CustomerSelect } from './CustomerSelect';
+import { ItemImage } from './MenuCard';
 import ProductDialog from './ProductDialog';
 import OrderTypeSelect from './OrderTypeSelect';
 import CommentDialog from './CommentDialog';
@@ -53,6 +54,9 @@ const OrderPanel = () => {
     (sum, item) => sum + calculateItemTotal(item),
     0
   );
+
+  const totalQuantity =
+    Math.round(activeOrders.reduce((sum, item) => sum + item.quantity, 0) * 1000) / 1000;
 
   const handleEdit = (item: typeof activeOrders[0]) => {
     const menuItem = {
@@ -148,9 +152,9 @@ const OrderPanel = () => {
   };
 
   const EmptyCartUI = () => (
-    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-      <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-6">
-        <FrownIcon className="w-12 h-12 text-gray-400" />
+    <div className="flex-1 flex flex-col items-center justify-center bg-gray-50 p-8 text-center">
+      <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+        <ShoppingBag className="w-9 h-9 text-gray-500" />
       </div>
       
       <h3 className="text-lg font-semibold text-gray-900 mb-2">
@@ -166,7 +170,7 @@ const OrderPanel = () => {
         <span className="text-sm font-medium">{t('cart.click_to_add')}</span>
       </div>
 
-      <div className="mt-4 text-xs text-gray-400">
+      <div className="mt-4 text-xs text-gray-500">
         {t('cart.double_click_hint')}
       </div>
     </div>
@@ -181,56 +185,91 @@ const OrderPanel = () => {
   const isInteractionDisabled = isOrderInteractionDisabled() || isSubmitting;
 
   return (
-    <div className="w-96 bg-white border-s border-gray-200 flex flex-col h-[calc(100vh-4rem)] fixed end-0 z-10">
-      <div className="p-4 border-b border-gray-200 flex-shrink-0">
+    <div className="flex h-full w-[24rem] flex-shrink-0 flex-col border-s border-gray-200 bg-white xl:w-[28rem]">
+      <div className="flex-shrink-0 space-y-2 border-b border-gray-200 bg-gray-50 p-3">
         <OrderTypeSelect disabled={isInteractionDisabled} />
-        <div className="mt-3"><CustomerSelect disabled={isInteractionDisabled} /></div>
+        <CustomerSelect disabled={isInteractionDisabled} />
       </div>
-      
+
       {orderLoading ? (
         <LoadingOrderUI />
       ) : activeOrders.length === 0 ? (
         <EmptyCartUI />
       ) : (
         <>
-          <div className="flex-1 overflow-y-auto px-6">
+          <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-200 py-1 pe-1 ps-3">
+            <h2 className="text-sm font-bold text-gray-900">{t('cart.title')}</h2>
+            <Button
+              onClick={clearOrder}
+              variant="ghost"
+              size="sm"
+              className="gap-1.5 text-red-600 hover:bg-red-50 hover:text-red-700"
+              title={t('cart.clear_cart')}
+              disabled={isInteractionDisabled}
+            >
+              <Trash2 className="h-4 w-4" />
+              {t('cart.clear')}
+            </Button>
+          </div>
+
+          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-gray-50 p-2">
             {activeOrders.map((item) => (
               <div
                 key={item.uniqueId}
                 className={cn(
-                  "flex flex-col py-4 border-b border-gray-100",
-                  isInteractionDisabled && "opacity-50"
+                  'flex gap-2.5 rounded-lg border border-gray-200 bg-white p-2 transition-[border-color,box-shadow] hover:border-blue-300 hover:shadow-sm',
+                  isInteractionDisabled && 'opacity-50'
                 )}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-medium text-gray-900 text-sm">{item.name}</h3>
+                <ItemImage
+                  src={item.image}
+                  name={item.name}
+                  className="h-12 w-12 flex-shrink-0 rounded-lg border border-gray-200 text-sm"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-bold leading-tight text-gray-900">{item.name}</h3>
+                      {item.selectedVariant && (
+                        <p className="text-xs text-gray-600">{item.selectedVariant.name}</p>
+                      )}
+                      {item.selectedAddons && item.selectedAddons.length > 0 && (
+                        <p className="text-xs text-gray-500">
+                          {item.selectedAddons.map((addon) => addon.name).join(', ')}
+                        </p>
+                      )}
+                      {item.comment && <p className="text-xs italic text-orange-700">{item.comment}</p>}
                     </div>
-                    {item.selectedVariant && (
-                      <p className="text-sm text-gray-600">{item.selectedVariant.name}</p>
-                    )}
-                    {item.selectedAddons && item.selectedAddons.length > 0 && (
-                      <p className="text-sm text-gray-500">
-                        {item.selectedAddons.map(addon => addon.name).join(', ')}
-                      </p>
-                    )}
-                    <p className="text-gray-600 text-sm">{formatCurrency(calculateItemTotal(item))}</p>
-                  </div>
-                  
-                  <div className="flex items-center gap-2">
-                    <Button
-                      onClick={() => handleEdit(item)}
-                      variant="ghost"
-                      size="icon"
-                      className="text-blue-600 hover:text-blue-700"
-                      title={t('cart.edit_item')}
-                      disabled={isInteractionDisabled}
-                    >
-                      <Edit className="w-4 h-4" />
-                    </Button>
-                    <div className="flex items-center gap-2">
+                    <div className="-me-1 -mt-1 flex flex-shrink-0">
                       <Button
+                        onClick={() => handleEdit(item)}
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                        title={t('cart.edit_item')}
+                        aria-label={t('cart.edit_item')}
+                        disabled={isInteractionDisabled}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        onClick={() => removeFromOrder(item.uniqueId!)}
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9 text-gray-500 hover:bg-red-50 hover:text-red-600"
+                        title={t('cart.remove_item')}
+                        aria-label={t('cart.remove_item')}
+                        disabled={isInteractionDisabled}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <div className="flex h-9 items-center overflow-hidden rounded-lg border border-gray-300">
+                      <button
+                        type="button"
+                        aria-label="-"
                         onClick={() => {
                           const newQuantity = Math.max(0, Math.round((item.quantity - 1) * 1000) / 1000);
                           if (newQuantity <= 0) {
@@ -239,90 +278,71 @@ const OrderPanel = () => {
                             updateQuantity(item.uniqueId!, newQuantity);
                           }
                         }}
-                        variant="outline"
-                        size="icon"
-                        className="w-8 h-8 rounded-full"
+                        className="flex h-full w-9 items-center justify-center text-gray-700 hover:bg-gray-100 active:bg-gray-200"
                         disabled={isInteractionDisabled}
                       >
-                        -
-                      </Button>
-                      <span className="w-6 text-center">{item.quantity}</span>
-                      <Button
+                        <Minus className="h-4 w-4" />
+                      </button>
+                      <span className="flex h-full min-w-[2.75rem] items-center justify-center border-x border-gray-300 px-2 text-sm font-semibold tabular-nums">
+                        {item.quantity}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="+"
                         onClick={() => updateQuantity(item.uniqueId!, Math.round((item.quantity + 1) * 1000) / 1000)}
-                        variant="outline"
-                        size="icon"
-                        className="w-8 h-8 rounded-full"
+                        className="flex h-full w-9 items-center justify-center text-gray-700 hover:bg-gray-100 active:bg-gray-200"
                         disabled={isInteractionDisabled}
                       >
-                        +
-                      </Button>
+                        <Plus className="h-4 w-4" />
+                      </button>
                     </div>
-                    
-                    <Button
-                      onClick={() => removeFromOrder(item.uniqueId!)}
-                      variant="ghost"
-                      size="icon"
-                      className="text-red-500 hover:text-red-600"
-                      disabled={isInteractionDisabled}
-                    >
-                      <Trash2 className="w-5 h-5" />
-                    </Button>
+                    <span className="text-base font-bold tabular-nums text-blue-600">
+                      {formatCurrency(calculateItemTotal(item))}
+                    </span>
                   </div>
                 </div>
               </div>
             ))}
-            {activeOrders.length > 0 && (
+          </div>
+
+          <div className="flex-shrink-0 border-t border-gray-200 bg-white p-3">
+            <div className="mb-2 flex items-center justify-between text-xs text-gray-600">
+              <span className="font-medium">{t('cart.total_quantity')}</span>
+              <span className="font-bold tabular-nums text-gray-900">{totalQuantity}</span>
+            </div>
+            <div className="mb-3 flex items-center justify-between rounded-lg bg-gradient-to-r from-blue-50 to-blue-100 p-3">
+              <span className="text-sm font-extrabold text-gray-900">{t('cart.total')}</span>
+              <span className="text-xl font-extrabold tabular-nums text-blue-600">{formatCurrency(total)}</span>
+            </div>
+            <div className="flex gap-2">
               <Button
-                onClick={clearOrder}
+                onClick={() => setShowCommentDialog(true)}
                 variant="ghost"
-                size="sm"
-                className="w-full text-gray-600 hover:text-gray-800 mt-4"
+                className="h-12 gap-1.5 rounded-lg bg-orange-50 px-4 font-semibold text-orange-700 hover:bg-orange-100 hover:text-orange-800"
                 disabled={isInteractionDisabled}
               >
-                {t('cart.clear_cart')}
+                <MessageSquare className={cn('h-4 w-4', orderComment && 'fill-current')} />
+                {orderComment ? t('cart.edit_comment') : t('cart.add_comment')}
               </Button>
-            )}
-          </div>
-          
-          <div className="p-4 border-t border-gray-200 flex-shrink-0 bg-white">
-            <div className="flex justify-between items-center mb-4">
-              <div className="flex items-center gap-2">
-                <Button
-                  onClick={() => setShowCommentDialog(true)}
-                  variant="ghost"
-                  size="sm"
-                  className={cn(
-                    "h-8 w-8 p-0",
-                    orderComment ? "text-blue-600" : "text-gray-500 hover:text-gray-700"
-                  )}
-                  disabled={isInteractionDisabled}
-                  title={orderComment ? t('cart.edit_comment') : t('cart.add_comment')}
-                >
-                  <MessageSquare className="w-4 h-4" />
-                </Button>
-                <span className="text-lg font-semibold">{t('cart.total')}</span>
-              </div>
-              <span className="text-lg font-semibold">{formatCurrency(total)}</span>
+              <Button
+                onClick={handleSubmit}
+                variant="default"
+                className="h-12 flex-1 gap-2 rounded-lg font-bold shadow-md hover:bg-blue-700"
+                disabled={isInteractionDisabled}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    {isUpdatingOrder ? t('cart.updating_order') : t('cart.processing_order')}
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4" />
+                    {isUpdatingOrder ? t('cart.update_order') : t('cart.add_new_order')}
+                  </>
+                )}
+              </Button>
             </div>
-            <Button
-              onClick={handleSubmit}
-              variant="default"
-              size="default"
-              className="w-full"
-              disabled={isInteractionDisabled}
-            >
-              {isSubmitting ? (
-                <div className="flex items-center">
-                  <Loader2 className="w-4 h-4 me-2 animate-spin" />
-
-                  {isUpdatingOrder ? t('cart.updating_order') : t('cart.processing_order')}
-                </div>
-              ) : isUpdatingOrder ? (
-                t('cart.update_order')
-              ) : (
-                t('cart.add_new_order')
-              )}
-            </Button>
           </div>
         </>
       )}

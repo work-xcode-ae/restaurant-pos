@@ -53,8 +53,10 @@ pos/
 │   ├── components/           # All UI components
 │   │   │                     # (primitive components — Button, Input, Dialog… — come from
 │   │   │                     #  the shared @ury/ui workspace package, ../packages/ui)
-│   │   ├── Header.tsx        # Top bar: logo, search, user menu
-│   │   ├── Sidebar.tsx       # Left nav: menu categories / courses
+│   │   ├── Header.tsx        # Top bar: site logo and name, clock, user menu
+│   │   ├── NavRail.tsx       # Left icon rail: POS, Table, Orders
+│   │   ├── CategoryTabs.tsx  # Menu category / course tabs
+│   │   ├── SearchInput.tsx   # Search field (Ctrl/Cmd + K)
 │   │   ├── MenuList.tsx      # Grid of MenuCard items
 │   │   ├── MenuCard.tsx      # Single menu item card
 │   │   ├── OrderPanel.tsx    # Right panel: cart, totals, submit

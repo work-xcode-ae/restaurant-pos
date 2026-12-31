@@ -39,6 +39,8 @@
         "logout": "تسجيل الخروج"
     },
     "menu": {
+        "grid_view": "عرض شبكي",
+        "list_view": "عرض قائمة",
         "special_items": "أصناف مميزة"
     },
     "pos_sidebar": {
@@ -50,6 +52,9 @@
         "empty_subtitle": "أضف عناصر للبدء في طلبك",
         "click_to_add": "انقر على العناصر لإضافتها",
         "double_click_hint": "انقر مرتين لخيارات التخصيص",
+        "title": "سلة الطلب",
+        "clear": "مسح",
+        "total_quantity": "إجمالي الكمية",
         "clear_cart": "إفراغ العربة",
         "total": "الإجمالي",
         "add_new_order": "إضافة طلب جديد",
@@ -57,6 +62,7 @@
         "updating_order": "جاري تحديث الطلب...",
         "processing_order": "جاري معالجة الطلب...",
         "loading_order": "جاري تحميل تفاصيل الطلب...",
+        "remove_item": "إزالة الصنف",
         "edit_item": "تعديل العنصر",
         "add_comment": "إضافة تعليق",
         "edit_comment": "تعديل التعليق"

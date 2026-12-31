@@ -1,17 +1,19 @@
 import { useEffect, useMemo } from 'react';
 import { usePOSStore } from '../store/pos-store';
-import MenuCard from './MenuCard';
+import MenuCard, { type MenuViewMode } from './MenuCard';
 import { Spinner } from '@ury/ui';
 import { cn } from '@ury/ui';
 import { t } from '../i18n';
 
 interface MenuListProps {
   onItemClick: (item: any) => void;
+  viewMode: MenuViewMode;
 }
 
-const MenuList: React.FC<MenuListProps> = ({ onItemClick }) => {
+const MenuList: React.FC<MenuListProps> = ({ onItemClick, viewMode }) => {
   const {
     menuItems,
+    activeOrders,
     menuLoading,
     error,
     selectedCategory,
@@ -40,11 +42,19 @@ const MenuList: React.FC<MenuListProps> = ({ onItemClick }) => {
     });
   }, [menuItems, selectedCategory, searchQuery, quickFilter]);
 
+  const cartQuantities = useMemo(() => {
+    const quantities: Record<string, number> = {};
+    for (const item of activeOrders) {
+      quantities[item.id] = Math.round(((quantities[item.id] ?? 0) + item.quantity) * 1000) / 1000;
+    }
+    return quantities;
+  }, [activeOrders]);
+
   const isInteractionDisabled = isMenuInteractionDisabled() || isOrderInteractionDisabled();
 
   return (
-    <div className="flex-1 overflow-auto bg-gray-50">
-      <div className="max-w-screen-xl mx-auto p-4 pb-40">
+    <div className="min-h-0 flex-1 overflow-auto bg-gray-50">
+      <div className="p-4">
         {menuLoading ? (
           <div className="h-96">
             <Spinner message={t('common.loading_menu_items')} />
@@ -65,7 +75,10 @@ const MenuList: React.FC<MenuListProps> = ({ onItemClick }) => {
           </div>
         ) : (
           <div className={cn(
-            "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3",
+            "grid gap-3",
+            viewMode === 'list'
+              ? "grid-cols-1 xl:grid-cols-2"
+              : "grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]",
             isInteractionDisabled && "opacity-50 pointer-events-none"
           )}>
             {filteredItems.map((item) => (
@@ -77,6 +90,8 @@ const MenuList: React.FC<MenuListProps> = ({ onItemClick }) => {
                 item_image={item.image}
                 course={item.course_label || item.course}
                 item={item.item}
+                cartQuantity={cartQuantities[item.id]}
+                viewMode={viewMode}
                 onClick={() => onItemClick(item)}
                 disabled={isInteractionDisabled}
               />

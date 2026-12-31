@@ -1,7 +1,9 @@
 import { useState, useRef } from 'react';
 import { t } from '../i18n';
-import { Star, TrendingUp } from 'lucide-react';
-import Sidebar from '../components/Sidebar';
+import { LayoutGrid, List, Star } from 'lucide-react';
+import CategoryTabs from '../components/CategoryTabs';
+import SearchInput from '../components/SearchInput';
+import type { MenuViewMode } from '../components/MenuCard';
 import OrderPanel from '../components/OrderPanel';
 import ProductDialog from '../components/ProductDialog';
 import MenuList from '../components/MenuList';
@@ -10,10 +12,17 @@ import { cn } from '@ury/ui';
 import { Spinner } from '@ury/ui';
 import InitialLoader from '../components/InitialLoader';
 
+const VIEW_MODES: { mode: MenuViewMode; icon: React.ElementType; label: string }[] = [
+  { mode: 'grid', icon: LayoutGrid, label: 'menu.grid_view' },
+  { mode: 'list', icon: List, label: 'menu.list_view' },
+];
+
 export default function POS() {
   const {
     quickFilter,
     setQuickFilter,
+    searchQuery,
+    setSearchQuery,
     setSelectedItem,
     addToOrder,
     loading,
@@ -22,6 +31,8 @@ export default function POS() {
     isInitializing,
   } = usePOSStore();
   
+  const menuDisabled = isMenuInteractionDisabled();
+  const [viewMode, setViewMode] = useState<MenuViewMode>('grid');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const clickTimerRef = useRef<NodeJS.Timeout | null>(null);
   const clickCountRef = useRef(0);
@@ -47,27 +58,6 @@ export default function POS() {
       clickCountRef.current = 0;
     }, 250); // 250ms threshold for double click
   };
-
-  const QuickFilterButton = ({ filter, icon: Icon, label }: { 
-    filter: 'all' | 'special';
-    icon: React.ElementType;
-    label: string;
-  }) => (
-    <button
-      onClick={() => setQuickFilter(filter)}
-      className={cn(
-        'flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium transition-colors',
-        quickFilter === filter
-          ? 'bg-blue-100 text-blue-700'
-          : 'bg-gray-100 text-gray-700 hover:bg-gray-200',
-        isMenuInteractionDisabled() && 'opacity-50 cursor-not-allowed pointer-events-none'
-      )}
-      disabled={isMenuInteractionDisabled()}
-    >
-      <Icon className="w-4 h-4" />
-      {label}
-    </button>
-  );
 
   if (isInitializing) {
     return <InitialLoader />;
@@ -110,27 +100,51 @@ export default function POS() {
   }
 
   return (
-    <div className="flex flex-1 overflow-hidden">
-      <Sidebar disabled={isMenuInteractionDisabled()} />
-      <div className="flex-1 flex flex-col h-screen overflow-hidden pe-96">
-        <div className="p-4 bg-white border-b border-gray-200">
-          <div className="max-w-screen-xl mx-auto space-y-3">
-            <div className="flex items-center gap-2 overflow-x-auto overflow-y-hidden">
-              {/* <SearchBar
-                value={searchQuery}
-                onChange={setSearchQuery}
-                onVisibilityChange={setShowSearch}
-                isVisible={showSearch}
-                disabled={isMenuInteractionDisabled()}
-              /> */}
-              
-              <QuickFilterButton filter="all" icon={Star} label={t('common.all')} />
-              <QuickFilterButton filter="special" icon={TrendingUp} label={t('menu.special_items')} />
-            </div>
+    <div className="flex h-full overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <CategoryTabs disabled={menuDisabled} />
+        <div className="flex items-center gap-2 border-b border-gray-200 bg-white px-3 py-2">
+          <SearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder={t('header.search_placeholder_menu')}
+          />
+          <button
+            type="button"
+            onClick={() => setQuickFilter(quickFilter === 'special' ? 'all' : 'special')}
+            disabled={menuDisabled}
+            aria-pressed={quickFilter === 'special'}
+            className={cn(
+              'flex h-10 flex-shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50',
+              quickFilter === 'special'
+                ? 'border-blue-500 bg-blue-50 text-blue-700'
+                : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+            )}
+          >
+            <Star className="h-4 w-4" />
+            {t('menu.special_items')}
+          </button>
+          <div className="flex flex-shrink-0 rounded-lg bg-gray-100 p-0.5">
+            {VIEW_MODES.map(({ mode, icon: Icon, label }) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setViewMode(mode)}
+                aria-pressed={viewMode === mode}
+                aria-label={t(label)}
+                title={t(label)}
+                className={cn(
+                  'flex h-9 w-9 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
+                  viewMode === mode ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:bg-gray-200'
+                )}
+              >
+                <Icon className="h-4 w-4" />
+              </button>
+            ))}
           </div>
         </div>
 
-        <MenuList onItemClick={handleItemClick} />
+        <MenuList onItemClick={handleItemClick} viewMode={viewMode} />
       </div>
       <OrderPanel />
       {isDialogOpen && <ProductDialog onClose={() => setIsDialogOpen(false)} />}
