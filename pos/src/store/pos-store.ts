@@ -142,6 +142,7 @@ interface POSStore extends POSState {
   processPayment: (paymentMode: string, amount: number) => Promise<void>;
   updateOrderStatus: (orderId: string, status: Order['status']) => Promise<void>;
   fetchPosProfile: () => Promise<void>;
+  refreshPosProfile: () => Promise<void>;
   fetchCustomerGroups: () => Promise<void>;
   fetchTerritories: () => Promise<void>;
   fetchCurrencySymbol: () => Promise<void>;
@@ -172,6 +173,19 @@ const calculateItemPrice = (item: OrderItem): number => {
   const addonsTotal = item.selectedAddons?.reduce((sum, addon) => sum + addon.price, 0) || 0;
   return basePrice + addonsTotal;
 };
+
+// Customer set in the POS Profile, preselected on every new order.
+const getDefaultCustomer = (profile: PosProfileCombined | null): Customer | null =>
+  profile?.customer
+    ? { id: profile.customer, name: profile.customer_name || profile.customer, phone: '' }
+    : null;
+
+// Keep a customer the cashier already picked for a new order, but never carry
+// one over from an existing order.
+const getCustomerForNewOrder = (
+  state: Pick<POSStore, 'isUpdatingOrder' | 'selectedCustomer' | 'posProfile'>
+): Customer | null =>
+  (!state.isUpdatingOrder && state.selectedCustomer) || getDefaultCustomer(state.posProfile);
 
 export const usePOSStore = create<POSStore>((set, get) => ({
   menuItems: [],
@@ -244,8 +258,11 @@ export const usePOSStore = create<POSStore>((set, get) => ({
         set({ 
           posProfile: profile, 
           profileLoading: false,
-          currency: profile.currency || 'INR'
+          currency: profile.currency || 'INR',
+          selectedCustomer: getCustomerForNewOrder({ ...get(), posProfile: profile }),
         });
+        // Show the cached profile at once, then pick up settings changed since.
+        void get().refreshPosProfile();
         if (!storage.getItem('currencySymbol')) {
           await get().fetchCurrencySymbol();
         }
@@ -259,7 +276,8 @@ export const usePOSStore = create<POSStore>((set, get) => ({
       set({ 
         posProfile: combinedProfile, 
         profileLoading: false,
-        currency: combinedProfile.currency || 'INR'
+        currency: combinedProfile.currency || 'INR',
+        selectedCustomer: getCustomerForNewOrder({ ...get(), posProfile: combinedProfile }),
       });
       
       if (!storage.getItem('currencySymbol')) {
@@ -271,6 +289,25 @@ export const usePOSStore = create<POSStore>((set, get) => ({
         error: 'Failed to fetch POS profile',
         profileLoading: false 
       });
+    }
+  },
+
+  refreshPosProfile: async () => {
+    try {
+      const profile = await getCombinedPosProfile();
+      sessionStorage.setItem('posProfile', JSON.stringify(profile));
+      set((state) => {
+        const oldDefault = getDefaultCustomer(state.posProfile);
+        const usesDefault =
+          !state.isUpdatingOrder && state.selectedCustomer?.id === oldDefault?.id;
+        return {
+          posProfile: profile,
+          selectedCustomer: usesDefault ? getDefaultCustomer(profile) : state.selectedCustomer,
+        };
+      });
+    } catch (error) {
+      // The cached profile stays in use.
+      console.error('Error refreshing POS profile:', error);
     }
   },
 
@@ -468,6 +505,7 @@ export const usePOSStore = create<POSStore>((set, get) => ({
     
     set({ 
       activeOrders: [],
+      selectedCustomer: getCustomerForNewOrder(get()),
       selectedOrderType: type,
       isUpdatingOrder: false,
       orderId: null
@@ -631,7 +669,7 @@ export const usePOSStore = create<POSStore>((set, get) => ({
         set({ 
           tableOrder: null,
           activeOrders: [],
-          selectedCustomer: null,
+          selectedCustomer: getCustomerForNewOrder(get()),
           isUpdatingOrder: false,
           orderId: null,
         });
@@ -641,7 +679,7 @@ export const usePOSStore = create<POSStore>((set, get) => ({
         error: 'Failed to load table order',
         tableOrder: null,
         activeOrders: [],
-        selectedCustomer: null,
+        selectedCustomer: getCustomerForNewOrder(get()),
         isUpdatingOrder: false,
         orderId: null,
       });
@@ -654,7 +692,7 @@ export const usePOSStore = create<POSStore>((set, get) => ({
     set({ 
       tableOrder: null,
       activeOrders: [],
-      selectedCustomer: null,
+      selectedCustomer: getCustomerForNewOrder(get()),
       isUpdatingOrder: false,
       orderId: null,
     });
@@ -668,10 +706,10 @@ export const usePOSStore = create<POSStore>((set, get) => ({
   },
 
   resetOrderState: () => {
-    const { fetchMenuItems } = get();
+    const { fetchMenuItems, posProfile } = get();
     
     set({
-      selectedCustomer: null,
+      selectedCustomer: getDefaultCustomer(posProfile),
       selectedTable: null,
       selectedRoom: null,
       selectedAggregator: null,

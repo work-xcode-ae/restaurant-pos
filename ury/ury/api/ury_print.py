@@ -92,7 +92,9 @@ def select_network_printer(pos_profile, invoice_id):
         frappe.throw(_("Not permitted to print this invoice"), frappe.PermissionError)
 
     table = frappe.db.get_value("POS Invoice", invoice_id, "restaurant_table")
-    print_format = frappe.db.get_value("POS Profile", pos_profile, "print_format")
+    print_format = (
+        frappe.db.get_value("POS Profile", pos_profile, "print_format") or "XPOS Receipt"
+    )
 
     if table:
         room = frappe.db.get_value("URY Table", table, "restaurant_room")

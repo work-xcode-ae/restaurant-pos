@@ -710,7 +710,13 @@ def getPosProfile():
         company = pos_profiles.company
         tableAttention = pos_profiles.table_attention_time
         get_cashier = frappe.get_doc("POS Profile", pos_profile_name)
-        print_format = pos_profiles.print_format
+        # The app's own receipt prints when the POS Profile names no format
+        print_format = pos_profiles.print_format or "XPOS Receipt"
+        customer_name = (
+            frappe.db.get_value("Customer", pos_profiles.customer, "customer_name")
+            if pos_profiles.customer
+            else None
+        )
         paid_limit=pos_profiles.paid_limit
         enable_discount = pos_profiles.custom_enable_discount
         multiple_cashier = pos_profiles.custom_enable_multiple_cashier
@@ -782,6 +788,7 @@ def getPosProfile():
         "warehouse": warehouse,
         "cashier": cashier,
         "print_format": print_format,
+        "customer_name": customer_name,
         "qz_print": qz_print,
         "qz_host": qz_host,
         "printer": printer,
