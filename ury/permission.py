@@ -1,5 +1,7 @@
 import frappe
 
+APP_ROLES = {"System Manager", "URY Manager", "URY Captain", "URY Cashier"}
+
+
 def check_app_permission():
-	if frappe.session.user == "Administrator" or frappe.session.user == "System Manager" :
-		return True
+	return frappe.session.user == "Administrator" or bool(APP_ROLES.intersection(frappe.get_roles()))
