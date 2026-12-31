@@ -1,4 +1,16 @@
 
+# Restaurant POS for ERPNext v15
+
+This is a modified version of [URY](https://github.com/ury-erp/ury) by Tridz Technologies, based on URY 0.2.2 (August 2026) and changed from December 2026 onwards. The Frappe app name is still `ury`. It is licensed under [AGPL-3.0](LICENSE), like the original.
+
+Changes from URY 0.2.2:
+- New customers default to the United Arab Emirates territory.
+- Split bills add up to the original rounded total.
+- The logo and title come from the site's own settings.
+- The POS and kitchen screens have a new design.
+
+The original README follows.
+
 # URY - Open Source Restaurant Management System
 
 URY is an open source ERP designed to simplify and streamline restaurant operations. It is built on top of  world's best free and open source ERP, ERPNext.

@@ -35,7 +35,7 @@ Frappe HR is a dependency for employee management reports in URY
 **Install the URY app to your bench:**
 
 ```sh
-	bench get-app ury https://github.com/ury-erp/ury.git
+	bench get-app --branch main https://github.com/work-xcode-ae/restaurant-pos.git
 ```
 **Create New site :**
 
