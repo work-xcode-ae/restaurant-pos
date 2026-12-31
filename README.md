@@ -9,6 +9,56 @@ Changes from URY 0.2.2:
 - The logo and title come from the site's own settings.
 - The POS and kitchen screens have a new design.
 - The app is shown as XPOS in ERPNext, with its own logo and shorter labels. Internal names (the `ury` app, its DocTypes and roles) are unchanged.
+- New orders start with the customer set in the POS Profile.
+- The "XPOS Receipt" print format shows "Amount Due" on unpaid bills.
+
+## New site checklist
+
+Settings and data belong to each site, so do these on every new site. [SETUP.md](SETUP.md) explains each step in detail; it uses the original names, so "URY Restaurant" there appears as "Restaurant" in ERPNext.
+
+**Install** (needs ERPNext v15; `get-app` only once per bench)
+
+- [ ] `bench get-app --branch main https://github.com/work-xcode-ae/restaurant-pos.git`
+- [ ] `bench --site <site> backup`, if the site already has data
+- [ ] `bench --site <site> install-app ury`
+- [ ] Restart the bench. On a shared bench this briefly interrupts every site.
+- [ ] Turn on HTTPS for the domain
+- [ ] Finish the ERPNext setup wizard
+
+**Branding**
+
+- [ ] Website Settings: **App Name** (the POS title) and **FavIcon** (the browser tab icon)
+- [ ] Navbar Settings: **Application Logo** (the POS logo)
+
+**Restaurant**
+
+- [ ] Users with the XPOS Manager, XPOS Captain or XPOS Cashier role
+- [ ] Branch, with every POS user listed in its **User** table. Users who are not listed cannot open the POS.
+- [ ] Room, Menu Courses, Items and Menu with prices
+- [ ] Restaurant, with its invoice prefix, default menu, default room and tax template
+- [ ] Tables, then arrange them with **Edit Layout** on the POS Table screen
+
+**POS Profile**
+
+- [ ] **Branch**, **Restaurant**, **Warehouse** and **Cost Center**
+- [ ] **Customer**: the walk-in customer that every new order starts with
+- [ ] **Print Format**: "XPOS Receipt", or leave it empty to use the same one
+- [ ] Payment methods, each with an account for the company
+- [ ] The cashier under **Applicable for Users**, and the cashier's role in **Role Allowed For Billing**
+- [ ] **KOT Naming Series**. Without it no kitchen tickets are created.
+- [ ] Price List: the one created for the menu
+
+**Kitchen**
+
+- [ ] One Production Unit per kitchen screen, such as Food and Drinks, each with its own item groups
+- [ ] Open each screen at `/mosaic/<Production Unit name>`
+
+**Test before opening**
+
+- [ ] Create a POS Opening Entry
+- [ ] Place a table order and check that each item reaches the right kitchen screen
+- [ ] Print the bill on the real printer, split it, and take a payment
+- [ ] Close the shift with a POS Closing Entry
 
 The original README follows.
 
