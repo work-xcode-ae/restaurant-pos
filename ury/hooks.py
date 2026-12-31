@@ -89,6 +89,9 @@ website_route_rules = [
 
 # before_install = "ury.install.before_install"
 # after_install = "ury.install.after_install"
+# Frappe marks all patches as done on a new install without running them, so set the
+# role permissions here. after_sync runs once the URY roles have been created.
+after_sync = ["ury.patches.v2_0.default_permissions.execute"]
 
 # Uninstallation
 # ------------
