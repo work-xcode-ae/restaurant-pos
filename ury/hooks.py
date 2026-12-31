@@ -126,6 +126,8 @@ before_uninstall = "ury.uninstall.uninstall"
 # ---------------
 # Hook on document methods and events
 
+override_doctype_class = {"POS Invoice": "ury.ury.overrides.pos_invoice.URYPOSInvoice"}
+
 doc_events = {
     "POS Invoice": {
         "before_insert": "ury.ury.hooks.ury_pos_invoice.before_insert",
@@ -277,6 +279,10 @@ fixtures = [
                     "POS Invoice-print",
                     "POS Invoice-restaurant_table",
                     "POS Invoice-custom_merged_tables",
+                    "POS Invoice-custom_split_from",
+                    "POS Invoice-custom_split_group",
+                    "POS Invoice-custom_split_grand_total",
+                    "POS Invoice-custom_split_rounded_total",
                     "POS Invoice-custom_restaurant_room",
                     "POS Invoice-column_break_gd1mq",
                     "POS Invoice-arrived_time",
