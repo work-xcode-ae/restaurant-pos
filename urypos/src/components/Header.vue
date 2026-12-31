@@ -16,7 +16,13 @@
             "
           >
             <a href="/urypos/Table" class="flex-shrink-0">
-              <img :src="imagePath" alt="URY POS logo" class="w-32 lg:w-44" />
+              <img
+                v-if="branding.app_logo"
+                :src="branding.app_logo"
+                :alt="branding.app_name"
+                class="h-10 w-auto max-w-[11rem] object-contain"
+              />
+              <span v-else class="text-xl font-semibold text-gray-900 dark:text-white">{{ branding.app_name }}</span>
             </a>
           </template>
           <template v-else>
@@ -101,7 +107,6 @@
 import { useAuthStore } from "@/stores/Auth.js";
 import { posOpening } from "@/stores/posOpening.js";
 import { posClosing } from "@/stores/posClosing.js";
-import uriPosImage from "@/assets/logos/URY_POS.jpg";
 import { tabFunctions } from "@/stores/bottomTabs.js";
 import { useTableStore } from "@/stores/Table.js";
 
@@ -118,7 +123,7 @@ export default {
   },
   data() {
     return {
-      imagePath: uriPosImage,
+      branding: window.ury_branding || {},
     };
   },
   methods: {

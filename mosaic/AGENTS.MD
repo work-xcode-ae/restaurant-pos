@@ -47,7 +47,6 @@ mosaic/
 │   │   └── auth.js       ← Login route + auth guard
 │   │
 │   └── assets/
-│       └── logos/        ← mosaic.jpg logo
 │
 ├── public/               ← Static assets
 ├── index.html            ← HTML entry
@@ -98,7 +97,7 @@ This is where all business logic lives. It is a large Vue Options API component 
 - `bg-[#FFD2D2]` → Cancelled / Partially cancelled
 
 ### `Header.vue`
-Minimal header with logo and a refresh button that calls `window.location.reload()`.
+Minimal header with the site logo (`window.ury_branding`, from `ury/branding.py`) and a refresh button that calls `window.location.reload()`.
 
 ---
 

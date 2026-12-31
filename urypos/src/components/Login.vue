@@ -8,10 +8,12 @@
       <div class="rounded-lg bg-white px-6 py-8 shadow-md">
         <div class="mb-8 flex justify-center">
           <img
-            :src="imagePath"
-            alt="URY POS logo"
-            class="h-8 w-auto sm:h-8 lg:h-8"
+            v-if="branding.app_logo"
+            :src="branding.app_logo"
+            :alt="branding.app_name"
+            class="h-10 w-auto max-w-full object-contain"
           />
+          <span v-else class="text-xl font-semibold">{{ branding.app_name }}</span>
         </div>
 
         <form class="space-y-6" @submit.prevent="this.auth.login">
@@ -102,7 +104,6 @@
 
 <script>
 import { useAuthStore } from "@/stores/Auth.js";
-import uriPosImage from "@/assets/logos/URY_POS.jpg";
 
 export default {
   setup() {
@@ -111,7 +112,7 @@ export default {
   },
   data() {
     return {
-      imagePath: uriPosImage,
+      branding: window.ury_branding || {},
     };
   },
 };

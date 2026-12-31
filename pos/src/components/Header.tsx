@@ -13,10 +13,11 @@ import { Button, Input } from '@ury/ui';
 import { useRootStore } from '../store/root-store';
 import { usePOSStore } from '../store/pos-store';
 import type { RootState } from '../store/root-store';
-import { logout } from '@ury/core';
+import { getBranding, logout } from '@ury/core';
 import { showToast } from '@ury/ui';
 
 const Header = () => {
+  const branding = getBranding();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const user = useRootStore((state: RootState) => state.user);
@@ -109,11 +110,15 @@ const Header = () => {
         {/* Logo */}
         <div className="flex items-center">
         <Link to="/" className="flex items-center gap-3">
-            <img 
-              src="/assets/ury/pos/ury_pos.png" 
-              alt="URY POS" 
-              className="h-10 w-auto"
-            />
+            {branding.app_logo ? (
+              <img
+                src={branding.app_logo}
+                alt={branding.app_name}
+                className="h-10 w-auto max-w-[12rem] object-contain"
+              />
+            ) : (
+              <span className="text-lg font-semibold text-gray-900">{branding.app_name}</span>
+            )}
           </Link>
         </div>
 

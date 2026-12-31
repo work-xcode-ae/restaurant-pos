@@ -6,6 +6,8 @@ import frappe.sessions
 from frappe import _
 from frappe.utils.telemetry import capture
 
+from ury.branding import get_branding
+
 no_cache = 1
 
 SCRIPT_TAG_PATTERN = re.compile(r"\<script[^<]*\</script\>")
@@ -39,7 +41,12 @@ def get_context(context):
 	boot_json = json.dumps(boot_json)
 
 	context.update(
-		{"build_version": frappe.utils.get_build_version(), "boot": boot_json, "csrf_token": csrf_token}
+		{
+			"build_version": frappe.utils.get_build_version(),
+			"boot": boot_json,
+			"csrf_token": csrf_token,
+			"ury_branding": get_branding(),
+		}
 	)
 	return context
 

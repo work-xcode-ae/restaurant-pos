@@ -1,5 +1,6 @@
 import { Monitor, Smartphone, ExternalLink } from 'lucide-react';
 import { Button } from '@ury/ui';
+import { getBranding } from '@ury/core';
 
 const ScreenSizeDialog = () => {
   const handleSwitchToVersion1 = () => {
@@ -48,7 +49,7 @@ const ScreenSizeDialog = () => {
           {/* Alternative Option */}
           <div className="bg-blue-50 rounded-lg p-4 mb-6">
             <p className="text-sm text-blue-800 mb-3">
-              You can use URY POS Version 1 for mobile devices.
+              You can use {getBranding().app_name} Version 1 for mobile devices.
             </p>
             <Button
               onClick={handleSwitchToVersion1}

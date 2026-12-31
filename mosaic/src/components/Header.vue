@@ -2,7 +2,8 @@
 
     <header class="bg-white p-4 flex justify-between items-center">
     <router-link to="/" class="flex items-center cursor-pointer">
-        <img :src="imagePath" alt="Logo" class="ml-20 w-40 h-15 mr-2">
+        <img v-if="branding.app_logo" :src="branding.app_logo" :alt="branding.app_name" class="ml-20 mr-2 h-10 w-auto max-w-[12rem] object-contain">
+        <span v-else class="ml-20 mr-2 text-xl font-semibold">{{ branding.app_name }}</span>
     </router-link>
     <div class="flex items-center">
 
@@ -21,7 +22,6 @@
 
 <script>
 
-import urimosaicImage from "@/assets/logos/mosaic.jpg";
 // import KOT from './kot.vue';
 
 export default {
@@ -31,7 +31,7 @@ export default {
   },
   data() {
     return {
-      imagePath: urimosaicImage,
+      branding: window.ury_branding || {},
     };
   },
   methods:{

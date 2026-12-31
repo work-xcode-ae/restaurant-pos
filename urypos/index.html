@@ -2,12 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/ury.ico" />
+    <link rel="icon" href="{{ ury_branding.favicon | e }}" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>URY POS</title>
+    <title>{{ ury_branding.app_name | e }}</title>
   </head>
   <body>
     <div id="app"></div>
+    <script>window.ury_branding = {{ ury_branding | tojson }};</script>
     <script>window.csrf_token = '{{ frappe.session.csrf_token }}';</script>
     <script type="module" src="/src/main.js"></script>
   </body>
